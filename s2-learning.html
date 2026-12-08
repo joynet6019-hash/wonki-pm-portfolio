@@ -1,0 +1,1277 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Handy Korean · 메인 프로토타입</title>
+<meta name="theme-color" content="#FFFFFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Handy Korean">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Gaegu&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  /* Handy Korean Design System (Figma: Read me first · semantic tokens, Light) */
+  --bg:#F4F6F5; --panel:#F9FBFB; --surface:#FFFFFF; --surface-2:#F4F6F5; --frame:#181D2D;
+  --primary:#282C2F; --primary-ink:#FFFFFF; --primary-press:#3A3F43;
+  --secondary:#EDFDED; --success:#1ACEA7; --warning:#F59700; --warning-tint:#FFFCE8;
+  --text:#2B2723; --text-2:#6B737D; --line:#E3E7E8; --grid:#E9E9E9; --shadow:rgba(24,29,45,.16); --link:#008EFA;
+  --brand:#21E868; --brand-text:#00B754; --brand-ink:#111311; --text-3:#A7A9B5; --muted:#F0F0F0; --sel:#F4F6F5;
+  --app:#F8F8F8; --card:#FFFFFF; --ink:#2B2723; --tape:rgba(217,221,224,.55);
+  --note-pink:#F9C9D4; --note-lilac:#DCD3F5; --note-yellow:#FFE88A; --note-sky:#CBE5FB; --note-mint:#CDEFD9;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#111311; --panel:#262B32; --surface:#181D2D; --surface-2:#262B32; --frame:#000000;
+    --primary:#F9FBFB; --primary-ink:#262B32; --primary-press:#D0D6D8;
+    --secondary:#004823; --success:#1ACEA7; --warning:#F59700; --warning-tint:#3D2508;
+    --text:#FFFFFF; --text-2:#9CA8AB; --line:#394447; --grid:#2F3342; --shadow:rgba(0,0,0,.5); --link:#008EFA;
+    --brand:#21E868; --brand-text:#21E868; --brand-ink:#111311; --text-3:#67787C; --muted:#394447; --sel:#394447;
+    --app:#111311; --card:#1E222B; --ink:#2B2723; --tape:rgba(255,255,255,.14);
+    --note-pink:#F9C9D4; --note-lilac:#DCD3F5; --note-yellow:#FFE88A; --note-sky:#CBE5FB; --note-mint:#CDEFD9;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111311; --panel:#262B32; --surface:#181D2D; --surface-2:#262B32; --frame:#000000;
+  --primary:#F9FBFB; --primary-ink:#262B32; --primary-press:#D0D6D8;
+  --secondary:#004823; --success:#1ACEA7; --warning:#F59700; --warning-tint:#3D2508;
+  --text:#FFFFFF; --text-2:#9CA8AB; --line:#394447; --grid:#2F3342; --shadow:rgba(0,0,0,.5); --link:#008EFA;
+  --brand:#21E868; --brand-text:#21E868; --brand-ink:#111311; --text-3:#67787C; --muted:#394447; --sel:#394447;
+    --app:#111311; --card:#1E222B; --ink:#2B2723; --tape:rgba(255,255,255,.14);
+    --note-pink:#F9C9D4; --note-lilac:#DCD3F5; --note-yellow:#FFE88A; --note-sky:#CBE5FB; --note-mint:#CDEFD9;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+  font-family:"Inter","Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;line-height:1.45}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:2px;border-radius:10px}
+.stage{display:flex;gap:48px;justify-content:center;align-items:flex-start;padding:32px 24px 48px;min-height:100%}
+
+/* ---------- prototype panel ---------- */
+.panel{width:300px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px 20px;position:sticky;top:calc(24px + env(safe-area-inset-top,0px))}
+.panel h1{font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+.panel p{margin:0 0 18px;font-size:13px;color:var(--text-2)}
+.panel h2{font-size:13px;margin:18px 0 8px;color:var(--text-2);font-weight:600}
+.presets{display:grid;grid-template-columns:1fr;gap:6px}
+.preset{display:flex;gap:10px;align-items:baseline;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:14px}
+.preset b{font-weight:700;min-width:22px;color:var(--primary)}
+.preset[aria-pressed="true"]{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+.toggles{display:grid;gap:8px;font-size:14px}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.switch{width:38px;height:22px;border-radius:11px;background:var(--grid);position:relative;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--surface);box-shadow:0 1px 2px var(--shadow);transition:transform .2s}
+.toggle[aria-pressed="true"] .switch{background:var(--primary)}
+.toggle[aria-pressed="true"] .switch::after{transform:translateX(16px)}
+.panel-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.ghost{padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:13px;text-align:center}
+.panel select{width:100%;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:14px}
+.panel .note{font-size:12px;color:var(--text-2);margin-top:14px}
+
+/* ---------- device ---------- */
+.device{width:390px;height:844px;flex:none;border-radius:52px;border:11px solid var(--frame);background:var(--surface);position:relative;overflow:hidden;box-shadow:0 30px 60px -20px var(--shadow)}
+.app{position:absolute;inset:0;display:flex;flex-direction:column}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:18px 20px 24px;-webkit-overflow-scrolling:touch}
+@media (max-width:760px){
+  .stage{flex-direction:column;align-items:stretch;padding:0;gap:0}
+  .device{width:100%;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border:0;border-radius:0;box-shadow:none}
+  .panel{display:none;position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;margin:0;border-radius:22px 22px 0 0;max-height:82dvh;overflow-y:auto;z-index:60;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 32px -8px var(--shadow)}
+  body.panel-open .panel{display:block}
+  body.panel-open .panel-back{display:block}
+  body .panel-fab{display:grid}
+  body .panel-close{display:grid}
+  .panel select{font-size:16px}
+}
+
+/* ---------- home ---------- */
+.home-head{display:flex;justify-content:space-between;align-items:flex-start;margin:6px 0 18px}
+.logo{display:flex;align-items:center;gap:8px;font-size:23px;font-weight:800;color:var(--primary);letter-spacing:-.02em}
+.greet{font-size:14px;color:var(--text-2);margin-top:2px}
+.icon-btn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);position:relative}
+.badge{position:absolute;top:6px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--warning);color:#1A1D29;font-size:10px;font-weight:700;display:grid;place-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--text-2)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--text-2)}
+
+.today{display:block;width:100%;background:var(--secondary);border-radius:20px;padding:18px 20px 18px;position:relative;overflow:hidden}
+.today .label{font-size:15px;font-weight:700}
+.today .count{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:8px 0 14px;font-variant-numeric:tabular-nums}
+.today .count small{font-size:26px;font-weight:700;color:var(--text-2)}
+.today .pct{position:absolute;right:20px;top:66px;font-size:14px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:5px;background:color-mix(in srgb,var(--text) 10%,transparent);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--primary);width:0;transition:width .4s ease}
+.today .book{margin-top:12px;font-size:13px;color:var(--text-2);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.warn{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--warning-tint);color:var(--text);font-weight:700;font-size:12px}
+.warn::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--warning)}
+.today.done .count{font-size:30px;color:var(--warning);line-height:calc(46px * 1.1);margin:8px 0 14px}
+.today.done .bar i{background:var(--success)}
+.today.onboard .count{font-size:24px;line-height:1.35;margin:8px 0 6px;letter-spacing:-.02em}
+.today.celebrate{animation:pop .7s ease}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.035)}100%{transform:scale(1)}}
+.acorns{position:absolute;inset:0;pointer-events:none}
+.acorns span{position:absolute;top:-20px;width:14px;height:16px;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(230px) rotate(160deg);opacity:0}}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.stat{border:1px solid var(--line);border-radius:18px;padding:14px 16px;min-height:86px}
+.stat b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--text-2)}
+
+.cta{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:60px;border-radius:18px;background:var(--primary);color:var(--primary-ink);font-size:18px;font-weight:700;transition:transform .1s, background .15s}
+.cta:active{transform:scale(.985);background:var(--primary-press)}
+.cta.secondary{background:transparent;color:var(--primary);box-shadow:inset 0 0 0 2px var(--primary)}
+.cta-note{text-align:center;font-size:12px;color:var(--text-2);margin-top:8px}
+
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 10px}
+.sec-head h3{margin:0;font-size:17px}
+.link{font-size:13px;color:var(--text-2);padding:6px 0}
+.book-item{display:flex;justify-content:space-between;align-items:center;width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:8px;min-height:60px}
+.book-item b{display:block;font-size:15px}
+.book-item span{font-size:13px;color:var(--text-2)}
+.book-item.disabled{opacity:.5}
+.mini-bar{width:56px;height:6px;border-radius:3px;background:var(--grid);overflow:hidden;flex:none}
+.mini-bar i{display:block;height:100%;background:var(--primary)}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:22px 16px;text-align:center}
+.empty b{display:block;font-size:15px}
+.empty button{color:var(--primary);font-size:14px;font-weight:600;margin-top:6px;padding:6px}
+.wod{display:flex;align-items:center;gap:12px;width:100%;border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;margin-top:8px}
+.wod .w{font-size:17px;font-weight:800}
+.wod .m{font-size:13px;color:var(--text-2)}
+.wod .tag{margin-left:auto;font-size:11px;color:var(--text-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+
+/* skeleton */
+.sk{background:linear-gradient(90deg,var(--grid) 0%,var(--surface-2) 50%,var(--grid) 100%);background-size:200% 100%;animation:sh 1.1s linear infinite;border-radius:14px}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* tab bar */
+/* [런칭 이후 진행] 테스트 탭 숨김으로 탭 4개. 테스트 탭을 다시 열 때 repeat(5,1fr)로 변경 */
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--surface);padding:6px 4px 18px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--text-2);padding:6px 0;min-height:48px}
+.tab svg{width:22px;height:22px}
+.tab[aria-current="page"]{color:var(--text);font-weight:700}
+.tab[aria-current="page"] svg{color:var(--primary)}
+
+/* sub page header */
+.sub-head{display:flex;align-items:center;gap:6px;padding:10px 12px 6px;border-bottom:1px solid var(--line)}
+.sub-head h2{font-size:17px;margin:0}
+.back{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.list-row{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.list-row:last-child{border-bottom:0}
+.list-row .w{font-size:17px;font-weight:700}
+.list-row .p{font-size:13px;color:var(--text-2)}
+.chip{margin-left:auto;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--surface-2);color:var(--text-2);white-space:nowrap}
+.chip.ok{background:color-mix(in srgb,var(--success) 16%,transparent);color:var(--success);font-weight:700}
+.chip.now{background:var(--secondary);color:var(--text);font-weight:700}
+.noti{display:block;width:100%;padding:14px 0;border-bottom:1px solid var(--line)}
+.noti b{font-size:15px}
+.noti p{margin:2px 0 0;font-size:13px;color:var(--text-2)}
+.noti.unread b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warning);margin-right:7px;vertical-align:2px}
+
+/* session */
+.ses-top{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
+.ses-top .bar{flex:1;height:8px}
+.swipe-tip{display:block;font-size:12px;color:var(--text-2);opacity:.8;margin-top:2px}
+.ses-top .n{flex:none;white-space:nowrap;font-size:13px;color:var(--text-2);font-variant-numeric:tabular-nums;min-width:48px;text-align:right}
+.kind{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--secondary)}
+.kind.review{background:var(--warning-tint)}
+.flash{flex:1;display:flex;flex-direction:column;padding:8px 20px 20px}
+.card{touch-action:none;user-select:none;-webkit-user-select:none;flex:1;border:1px solid var(--line);border-radius:26px;padding:22px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;position:relative;width:100%}
+.card .meta{position:absolute;top:18px;left:20px;font-size:12px;color:var(--text-2)}
+.star{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:var(--text-2);flex:none;cursor:pointer}
+.star svg{width:22px;height:22px}
+.star[aria-pressed="true"]{color:var(--warning)}
+.card .star{position:absolute;top:8px;right:8px;width:44px;height:44px}
+.panel-fab{display:none;position:fixed;left:0;top:50%;transform:translateY(-50%);width:30px;height:52px;border-radius:0 14px 14px 0;place-items:center;background:var(--surface);color:var(--text-2);border:1px solid var(--line);border-left:0;box-shadow:0 6px 16px -6px var(--shadow);z-index:55;opacity:.92}
+.panel-fab svg{width:18px;height:18px}
+.panel-back{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:59}
+.panel-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.panel-close{display:none;place-items:center;width:40px;height:40px;margin:-8px -8px 0 0;border-radius:50%;color:var(--text-2);font-size:22px;flex:none}
+.toggle[hidden]{display:none}
+.row-end{margin-left:auto;display:flex;align-items:center;gap:2px}
+.field{margin:14px 0}
+.setting.my-sec{background:var(--secondary);border:0;border-radius:14px;padding:14px 16px;margin:22px 0 6px}
+.my-sec b{font-size:16px}
+.my-sec span{color:var(--text-2)}
+h2 + .setting.my-sec{margin-top:10px}
+.field label,.flabel{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
+.field select{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:0 14px;font:inherit;font-size:16px}
+.daypick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.noti-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.noti-time{font-size:14px;color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+.setting.my-sec .noti-time{color:var(--text)}
+.noti-edit{font-size:12px;font-weight:700;color:var(--primary);background:var(--surface);border:1px solid var(--primary);border-radius:999px;padding:6px 12px;min-height:32px}
+.noti-panel{border:1px solid var(--line);border-radius:14px;padding:14px;margin:4px 0 6px}
+.noti-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700;margin-bottom:12px}
+.mini-switch{width:46px;height:28px;border-radius:14px;background:var(--grid);position:relative}
+.mini-switch::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px var(--shadow);transition:transform .2s}
+.mini-switch[aria-pressed="true"]{background:var(--primary)}
+.mini-switch[aria-pressed="true"]::after{transform:translateX(18px)}
+.noti-selects{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.noti-selects.off{opacity:.45}
+.noti-selects select{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);padding:0 10px;font:inherit;font-size:16px}
+.noti-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.noti-save{min-height:44px;border-radius:12px;background:var(--primary);color:var(--primary-ink);font-weight:700;text-align:center}
+.noti-actions .ghost{min-height:44px;font-size:15px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.daypick button{min-height:44px;border-radius:12px;background:var(--surface-2);font-weight:700;text-align:center}
+.daypick button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink)}
+.plan{margin:6px 0 4px;padding:12px 14px;border-radius:14px;background:var(--secondary);font-size:14px;line-height:1.5}
+.plan b{display:block;font-size:13px;color:var(--text-2);font-weight:600}
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 20px}
+.lang-grid button{min-height:60px;border-radius:16px;background:var(--surface-2);padding:0 18px;font-size:16px;text-align:left;border:2px solid transparent}
+.lang-grid button[aria-pressed="true"]{background:var(--secondary);border-color:var(--primary);color:var(--primary);font-weight:700}
+.hide-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 6px}
+.hide-seg button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:12px;background:var(--surface-2);color:var(--text-2);font-weight:700;font-size:14px;border:1px solid var(--line)}
+.hide-seg button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.reveal{flex:none;display:inline-flex;align-items:center;gap:5px;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--primary);font-size:13px;font-weight:700;white-space:nowrap}
+.reveal svg{width:16px;height:16px}
+.hide-row{gap:10px}
+.hide-row.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;min-height:62px}
+.split .half{min-width:0;display:flex;align-items:center}
+.split .half .row-main{display:block;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 0}
+.split .half .mean{font-size:14px}
+.split .reveal{width:100%;justify-content:center}
+.hide-row .row-main{min-width:0;display:flex;align-items:baseline;gap:8px;white-space:nowrap;overflow:hidden}
+.hide-row .row-main .w{flex:none}
+.hide-row .row-main .mean{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.flow-frame{display:block;width:100%;height:100%;border:0;background:#fff}
+.scroll.col{display:flex;flex-direction:column}
+.partner{margin-top:auto;flex:none;display:flex;text-decoration:none;cursor:pointer;align-items:center;gap:14px;width:100%;padding:12px 14px;border:0;border-radius:16px;background:#10386C;color:#FFFFFF}
+.partner:active{background:#0C2C55}
+.partner-logo{flex:none;background:#F3F4F8;border-radius:10px;padding:5px 6px}
+.partner-logo img{display:block;height:32px;width:auto}
+.partner-txt{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.partner-k{font-size:12px;color:rgba(255,255,255,.72)}
+.partner-txt b{font-size:14px;color:#FFFFFF}
+.partner-more{font-size:12px;font-weight:700;color:#FFB400}
+.chev{font-size:22px;color:var(--text-2);line-height:1}
+.list-h{font-size:16px;margin:2px 0 4px;display:flex;align-items:baseline;gap:8px}
+.list-h span{font-size:12px;font-weight:400;color:var(--text-2)}
+.chip.review{background:var(--warning-tint);color:var(--text);font-weight:700}
+.list-foot{padding:12px 20px 22px;border-top:1px solid var(--line);background:var(--surface)}
+.row-main{flex:1;min-width:0;padding:4px 0;border-radius:10px}
+.row-main:active{opacity:.6}
+.row-end .chip{margin-left:0}
+.card .word{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.card .pron{font-size:18px;color:var(--text-2)}
+.speak{margin-top:6px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line)}
+.card .mean{margin-top:18px;font-size:20px;font-weight:700}
+.card .ex{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);width:100%;font-size:16px}
+.card .ex span{display:block;font-size:13px;color:var(--text-2);margin-top:4px}
+.hint{font-size:13px;color:var(--text-2);margin-top:20px}
+.ask{text-align:center;font-size:14px;color:var(--text-2);margin:16px 0 10px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ans{min-height:56px;border-radius:16px;font-weight:700;font-size:16px;text-align:center;border:1.5px solid var(--line)}
+.ans.ok{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+
+/* result + onboarding */
+.center{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px}
+.result h2{font-size:28px;margin:0 0 6px;letter-spacing:-.02em}
+.result p{color:var(--text-2);margin:0 0 24px}
+.r-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.r-grid div{background:var(--surface-2);border-radius:16px;padding:14px 16px}
+.r-grid b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.r-grid span{font-size:13px;color:var(--text-2)}
+.ob h2{font-size:24px;margin:8px 0 6px;letter-spacing:-.02em}
+.ob p{color:var(--text-2);margin:0 0 20px}
+.opt{display:flex;justify-content:space-between;align-items:center;width:100%;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:8px;min-height:60px}
+.opt b{font-size:16px}
+.opt span{font-size:13px;color:var(--text-2)}
+.opt[aria-pressed="true"]{border-color:var(--primary);background:var(--secondary)}
+.step{font-size:13px;color:var(--text-2)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{min-height:48px;border-radius:12px;border:1.5px solid var(--line);text-align:center;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--primary);background:var(--secondary)}
+
+/* placeholders / stats */
+.ph{padding:28px 4px;text-align:center;color:var(--text-2)}
+.ph b{display:block;color:var(--text);font-size:17px;margin-bottom:4px}
+.seg-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:22px 0 6px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+.seg-tabs button{min-height:42px;border-radius:10px;text-align:center;font-size:14px;color:var(--text-2)}
+.seg-tabs button[aria-selected="true"]{background:var(--surface);color:var(--text);font-weight:700;box-shadow:0 1px 3px var(--shadow)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:120px;margin:12px 0 4px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin:10px 0 8px}
+.cal-head b{font-size:16px}
+.cal-nav{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:var(--text-2);font-size:24px;line-height:1}
+.cal-nav:disabled{opacity:.3;cursor:default}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);row-gap:6px;text-align:center;font-size:13px}
+.cal .dow{font-size:12px;color:var(--text-2);padding-bottom:4px}
+.cal .d{width:34px;height:34px;margin:0 auto;display:grid;place-items:center;border-radius:50%;color:var(--text-2);font-variant-numeric:tabular-nums}
+.cal .d.on{background:color-mix(in srgb,var(--primary) 32%,transparent);color:var(--text);font-weight:700}
+.cal .d.is-today{background:var(--primary);color:var(--primary-ink);font-weight:700}
+.cal-key{display:flex;gap:16px;justify-content:flex-end;margin:12px 0 4px;font-size:12px;color:var(--text-2)}
+.cal-key span{display:flex;align-items:center;gap:6px}
+.cal-key i{width:10px;height:10px;border-radius:50%}
+.cal-key .k-on{background:color-mix(in srgb,var(--primary) 32%,transparent)}
+.cal-key .k-today{background:var(--primary)}
+.week div{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:12px;color:var(--text-2)}
+.week i{width:100%;max-width:26px;border-radius:6px 6px 3px 3px;background:var(--primary);min-height:3px}
+.week .zero i{background:var(--grid)}
+.setting{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.setting span{color:var(--text-2);font-size:14px}
+
+/* overlays */
+.toast{position:absolute;left:50%;bottom:96px;transform:translate(-50%,12px);background:var(--text);color:var(--surface);padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s, transform .2s;pointer-events:none;width:max-content;max-width:calc(100% - 40px);text-align:center;z-index:30}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.push{position:absolute;left:10px;right:10px;top:10px;z-index:40;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:0 12px 28px -8px var(--shadow);display:flex;gap:12px;align-items:center;transform:translateY(-140%);transition:transform .35s ease;width:auto}
+.push.show{transform:translateY(0)}
+.push .ico{width:36px;height:36px;border-radius:10px;background:var(--primary);display:grid;place-items:center;flex:none}
+.push b{font-size:14px;display:block}
+.push span{font-size:13px;color:var(--text-2)}
+.sheet-back{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:35}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:36;background:var(--surface);border-radius:24px 24px 0 0;padding:22px 20px 28px}
+.sheet h3{margin:0 0 4px;font-size:18px}
+.sheet p{margin:0 0 14px;color:var(--text-2);font-size:14px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:12px;color:var(--text-2);margin-bottom:18px}
+.days i{display:grid;place-items:center;margin:6px auto 0;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line)}
+.days .on i{background:var(--warning);border-color:var(--warning);color:#1A1D29}
+.days .on i svg{width:17px;height:17px}
+
+/* ===== Handy Korean Design System 적용 (Figma · Read me first) ===== */
+/* 타이포: Display·H1 = Bricolage Grotesque / 그 외 Latin = Inter / 한글 = Pretendard */
+.logo{gap:8px;font-family:"Bricolage Grotesque","Pretendard",system-ui,sans-serif;font-size:22px;font-weight:700;letter-spacing:-.5px;color:var(--text)}
+.logo em{font-style:normal;color:var(--brand-text)}
+.hk-mark{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--brand);color:var(--brand-ink);font-family:"Bricolage Grotesque","Pretendard",system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:-.5px;flex:none;line-height:1}
+.greet{font-size:14px;line-height:20px}
+.today .count,.stat b,.r-grid b,.card .word{font-family:"Bricolage Grotesque","Pretendard",system-ui,sans-serif;font-weight:700;letter-spacing:-1px}
+.today .count{font-size:40px;line-height:48px;margin:8px 0 12px}
+.today .count small{font-size:24px}
+.today.done .count{color:var(--brand-text);font-size:32px;line-height:48px}
+.today.done .bar i{background:var(--brand)}
+.bar{background:var(--grid)}
+.bar i,.mini-bar i{background:var(--brand)}
+.ses-top .bar i{background:var(--brand)}
+.week i{background:var(--text)}
+.week .zero i{background:var(--grid)}
+/* 반경: 카드 12 · 큰 카드/시트 24 · 버튼/칩 round */
+.today{border-radius:24px;padding:20px}
+.stat,.book-item,.empty,.wod,.opt,.noti-panel,.plan,.r-grid div,.setting.my-sec{border-radius:12px}
+.card{border-radius:24px}
+.cta,.ans,.noti-save,.noti-edit,.ghost,.daypick button,.seg button,.hide-seg button,.reveal,.lang-grid button,.chip,.kind,.pill,.warn{border-radius:999px}
+.cta{min-height:56px;font-size:16px;font-weight:600}
+.ans{min-height:56px;font-size:16px;font-weight:600}
+.ans.ok{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.lang-grid button{min-height:56px}
+.lang-grid button[aria-pressed="true"]{background:var(--secondary);border-color:var(--brand);color:var(--text)}
+.opt[aria-pressed="true"],.seg button[aria-pressed="true"]{border-color:var(--brand);background:var(--secondary)}
+.chip.now{background:var(--secondary);color:var(--brand-text)}
+.kind{background:var(--secondary);color:var(--brand-text)}
+.kind.review{background:var(--warning-tint);color:var(--warning)}
+.chip.review{background:var(--warning-tint);color:var(--warning)}
+.reveal{background:var(--muted);color:var(--text)}
+.noti-edit{color:var(--text);border-color:var(--line)}
+.toggle[aria-pressed="true"] .switch,.mini-switch[aria-pressed="true"]{background:var(--brand)}
+.badge{background:var(--warning);color:#FFFFFF}
+.star[aria-pressed="true"]{color:var(--warning)}
+.days .on i{background:var(--warning);border-color:var(--warning);color:#FFFFFF}
+.cal .d.on{background:var(--secondary);color:var(--text)}
+.cal .d.is-today{background:var(--warning);color:#FFFFFF}
+.cal-key .k-on{background:var(--secondary);box-shadow:inset 0 0 0 1px var(--brand)}
+.cal-key .k-today{background:var(--warning)}
+/* 탭 바: 선택 탭 pill 배경 */
+.tabbar{background:color-mix(in srgb,var(--surface) 80%,transparent);backdrop-filter:blur(20px)}
+.tab{border-radius:999px;margin:0 4px}
+.tab[aria-current="page"]{background:var(--sel);color:var(--text)}
+.tab[aria-current="page"] svg{color:var(--text)}
+/* 푸시 아이콘, 축하 효과 */
+.push .ico{width:40px;height:40px;border-radius:10px;background:var(--brand)}
+.push .ico .hk-mark{width:auto;height:auto;background:none}
+.acorns span{width:10px;height:10px;border-radius:2px;background:var(--brand);transform:rotate(45deg)}
+.acorns span:nth-child(even){background:var(--warning)}
+
+/* ===== 서비스 화면 스타일 (Figma · 00_공통 Common › Screens : Pocket Notebook) ===== */
+.device,.app{background:var(--app)}
+.scroll{padding:20px 22px 28px}
+.scroll.home{gap:0}
+.hk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:22px 0 26px}
+.hello{margin:0 0 10px;font-size:16px;font-weight:500;color:var(--text-2)}
+.headline{margin:0;font-size:27px;line-height:1.2;font-weight:700;letter-spacing:-.27px;color:var(--text);word-break:keep-all}
+.icon-btn{background:var(--card);border:0;box-shadow:0 2px 8px rgba(43,38,33,.06)}
+/* 오늘의 카드 : 마스킹테이프 + 스티커 메모 */
+.sticky{position:relative;margin-top:10px;background:var(--card);border-radius:6px;padding:28px 20px 22px;box-shadow:0 12px 12px rgba(220,206,175,.32);overflow:visible}
+.sticky.celebrate{animation:pop .7s ease}
+.tape{position:absolute;left:50%;top:-12px;width:84px;height:22px;transform:translateX(-50%) rotate(4deg);background:var(--tape)}
+.sticky-top{display:flex;align-items:center;gap:22px;width:100%;margin-bottom:24px}
+.ring{--p:0;position:relative;flex:none;width:104px;height:104px;border-radius:50%;display:grid;place-content:center;text-align:center}
+.ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#BFE0F7 0, #FFE07A calc(var(--p) * 50%), #F7B6C6 calc(var(--p) * 100%), var(--grid) 0);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px))}
+.ring-n{font-size:26px;font-weight:700;color:var(--text);line-height:1.1;font-variant-numeric:tabular-nums}
+.ring-k{font-size:12px;font-weight:500;color:#7D746B}
+.sticky-info{display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left}
+.sticky-info .k{font-size:14px;font-weight:500;color:#898989;margin:0}
+.sticky-info .v{font-size:21px;font-weight:700;color:var(--text);margin:0;word-break:keep-all}
+.cta{min-height:60px;border-radius:52px;background:var(--primary);color:var(--primary-ink);font-size:17px;font-weight:500;gap:8px;box-shadow:0 6px 10px rgba(40,44,47,.16)}
+.cta svg{width:20px;height:20px}
+.cta.secondary{background:var(--card);color:var(--text);box-shadow:inset 0 0 0 1px rgba(43,39,35,.12)}
+/* 노트 카드 */
+.nb-card{display:flex;flex-direction:column;gap:14px;width:100%;margin-top:18px;background:var(--card);border-radius:20px;padding:18px 18px 20px 20px;box-shadow:0 12px 8px -8px rgba(111,133,164,.05);text-align:left}
+.nb-top{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%}
+.nb-top h2,.nb-top b{margin:0;font-size:17px;font-weight:700;color:var(--text)}
+.week-card .nb-top b{font-size:15px}
+.nb-meta{font-size:13px;font-weight:500;color:#767C84}
+.nb-btn{height:34px;padding:0 18px;border-radius:8px;background:var(--muted);color:var(--text-2);font-size:14px;font-weight:500;flex:none}
+.nb-sub{margin:0;font-size:14px;color:var(--text-2)}
+.notes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 0 0 2px}
+.note{background:var(--c);color:#2B2723;font-size:15px;font-weight:500;padding:8px 12px;transform:rotate(var(--r));box-shadow:0 2px 5px rgba(43,38,33,.12)}
+.note.more{background:none;box-shadow:none;transform:none;border:1px dashed rgba(43,39,35,.25);border-radius:3px;padding:7px 10px;font-size:14px;font-weight:600;color:#7D746B}
+.stickers{display:flex;justify-content:space-between;width:100%}
+.stickers .day{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:500;color:#6B717D}
+.stickers i{width:34px;height:34px;border-radius:50%;border:1px dashed rgba(43,39,35,.18);display:grid;place-items:center}
+.stickers i.on{border:0;background:var(--muted);color:var(--text)}
+.stickers i svg{width:20px;height:20px}
+.book-item{background:var(--card);border:0;border-radius:20px;padding:16px 20px;box-shadow:0 12px 8px -8px rgba(111,133,164,.05)}
+.sec-head{margin:28px 0 12px}
+.partner{margin-top:20px;border-radius:20px}
+/* 탭 바 : 활성 탭 굵게 + 점 */
+.tabbar{background:var(--card);backdrop-filter:none;border-top:1px solid rgba(43,39,35,.08);padding:14px 18px 26px}
+.tab{gap:5px;font-size:12px;font-weight:500;color:var(--text-3);background:none!important;margin:0;min-height:54px;justify-content:flex-start}
+.tab svg{width:24px;height:24px}
+.tab[aria-current="page"]{color:var(--text);font-weight:700}
+.tab[aria-current="page"] svg{color:var(--text)}
+.tab-dot{width:5px;height:5px;border-radius:50%;background:transparent}
+.tab[aria-current="page"] .tab-dot{background:#5B8DEF}
+/* 플래시카드 세션 */
+.ses-head{padding:28px 22px 0}
+.ses-row{display:flex;align-items:center;justify-content:space-between}
+.ses-row h2{margin:0;font-size:17px;font-weight:700;color:var(--text)}
+.circle-btn{width:48px;height:48px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--text)}
+.circle-btn svg{width:20px;height:20px}
+.ses-n{width:48px;text-align:right;font-size:16px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.slots{display:flex;gap:4px;margin-top:18px}
+.slots i{flex:1;height:8px;border-radius:4px;background:var(--grid)}
+.slots i.on{background:color-mix(in srgb,var(--text) 62%,transparent)}
+.flash{padding:24px 22px 22px;display:flex;flex-direction:column}
+.stack{position:relative;flex:1;display:flex;padding-top:22px;min-height:0}
+.peek{position:absolute;left:12%;right:8%;top:0;height:80px;background:var(--c);border:1px solid rgba(43,39,35,.06);box-shadow:0 2px 6px rgba(43,38,33,.06);transform:rotate(-2.8deg)}
+.peek.p2{left:4%;right:4%;top:8px;transform:rotate(2.7deg)}
+.card{position:relative;z-index:1;flex:1;align-items:flex-start;justify-content:flex-start;text-align:left;gap:6px;background:var(--c);border:0;border-radius:2px;padding:26px;box-shadow:0 25px 28px -10px rgba(55,86,143,.16);color:#2B2723}
+.topic{display:inline-flex;align-items:center;gap:6px;background:#FFFFFF;padding:6px 12px;border-radius:8px 8px 4px 4px;font-size:13px;font-weight:600;color:#2B2723;margin-bottom:40px}
+.topic i{width:6px;height:6px;border-radius:50%;background:#8A8A8A}
+.card .star{top:18px;right:14px;color:rgba(43,39,35,.45)}
+.card .star[aria-pressed="true"]{color:var(--warning)}
+.card .word{font-size:46px;font-weight:700;letter-spacing:-.5px;color:#2B2723;font-family:"Pretendard","Inter",sans-serif}
+.card .pron{font-size:17px;font-weight:500;color:#555}
+.card .speak{margin-top:8px;width:40px;height:40px;border:0;background:rgba(255,255,255,.6);color:#2B2723}
+.card .speak svg{width:20px;height:20px}
+.card .mean{margin-top:18px;font-size:20px;font-weight:700;color:#2B2723}
+.card .ex{margin-top:12px;padding:16px 18px 18px;border:0;border-radius:14px;background:rgba(255,255,255,.55);font-size:17px;font-weight:500;color:#23262B}
+.card .ex span{font-size:15px;font-weight:400;color:#6A7077;margin-top:6px}
+.hand{margin:20px 0 12px;text-align:center;font-family:"Gaegu","Pretendard",cursive;font-size:24px;color:#929292;letter-spacing:-.3px}
+.answers{gap:12px}
+.ans{min-height:60px;border-radius:52px;border:0;background:var(--card);color:var(--text);box-shadow:inset 0 0 0 1px rgba(43,39,35,.12);font-size:17px;font-weight:500}
+.ans.ok{background:var(--primary);color:var(--primary-ink);box-shadow:0 6px 10px rgba(40,44,47,.16)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="panel" id="panel" aria-label="프로토타입 상태 전환">
+    <div class="panel-top"><h1>Handy Korean 메인 프로토타입</h1><button class="panel-close" id="panelClose" aria-label="설정 닫기">×</button></div>
+    <p>기획서의 메인(홈) 페이지를 직접 눌러볼 수 있어요. 아래에서 화면 상태를 바꿔보세요.</p>
+    <h2>화면 상태</h2>
+    <div class="presets" id="presets">
+      <button class="preset" data-preset="S0"><b>S0</b>온보딩 &amp; 회원 가입</button>
+      <button class="preset" data-preset="S1"><b>S1</b>기본 · 복습 대기</button>
+      <button class="preset" data-preset="S2"><b>S2</b>학습 중</button>
+      <button class="preset" data-preset="S3"><b>S3</b>목표 달성</button>
+    </div>
+    <h2>환경</h2>
+    <div class="toggles">
+      <!-- [숨김] S5 오프라인 토글 : 우선 숨김. 다시 쓰려면 hidden 속성을 지우세요 -->
+      <button class="toggle" id="tgOffline" aria-pressed="false" hidden>S5 오프라인<span class="switch"></span></button>
+      <button class="toggle" id="tgP1" aria-pressed="true">P1 기능 보기<span class="switch"></span></button>
+    </div>
+    <h2>하루 목표</h2>
+    <select id="goalSel" aria-label="하루 목표">
+      <option value="5">5개 (기본)</option><option value="10">10개</option><option value="20">20개</option><option value="30">30개</option>
+    </select>
+    <div class="panel-actions">
+      <button class="ghost" id="btnPush">푸시 알림 보기</button>
+      <button class="ghost" id="btnLoad">로딩 화면 보기</button>
+    </div>
+    <p class="note">별표한 단어가 복습 단어예요. 숫자와 단어는 예시 데이터예요. 학습 기록은 새로고침하면 처음으로 돌아가요.</p>
+  </aside>
+
+  <div class="device">
+    <div class="app" id="app"></div>
+    <div class="push" id="push" role="button" tabindex="-1" aria-label="푸시 알림 열기">
+      <div class="ico"><span class="hk-mark" aria-hidden="true">Hk</span></div>
+      <div><b>Handy Korean · 지금</b><span id="pushText">오늘의 단어 5개가 기다려요</span></div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<button class="panel-fab" id="panelFab" aria-label="프로토타입 설정 열기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+<div class="panel-back" id="panelBack"></div>
+
+<script>
+/* 온보딩 & 회원 가입 화면 (handykorean_onboarding_signup.html 과 같은 내용) */
+const ONBOARD_HTML = "<!doctype html>\n<html lang=\"ko\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Gaegu&family=Inter:wght@400;500;600;700&display=swap\" rel=\"stylesheet\">\n<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css\">\n<title>Handy Korean 온보딩 · 회원가입<\/title>\n<style>\n*{box-sizing:border-box}\n[hidden]{display:none!important}\n:root{\n  --brand-primary:#181D2D;\n  --brand-accent:#F59700;\n  --brand-primary-soft:#EDFDED;\n  --brand-accent-soft:#FFFCE8;\n  --brand:#21E868;\n  --brand-text:#00B754;\n  --text:#262B32;\n  --muted:#67787C;\n  --surface:#F4F6F5;\n  --danger:#F10C0C;\n  --success:#1ACEA7;\n}\nbody{margin:0;background:#F4F6F5;font-family:'Inter','Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;color:var(--text)}\n.phone{max-width:430px;min-height:100dvh;margin:auto;background:#fff;position:relative;padding:26px 22px 135px;overflow:hidden}\n.phone.signup-screen{padding-bottom:48px}\n.phone.form-screen{padding-bottom:150px}\n.top{display:flex;align-items:center;gap:15px;margin:15px 0 42px}\n.back{border:0;background:none;font-size:30px;cursor:pointer;color:var(--text)}\n.bars{display:flex;gap:5px;flex:1}\n.bar{height:7px;background:#f0f0ef;flex:1;border-radius:9px;transition:background .25s}\n.bar.on{background:var(--brand-primary)}\nh1{font-size:26px;line-height:1.4;margin:0 0 16px;letter-spacing:-1px}\nh1 .blue{color:var(--brand-primary)}\n.desc{color:var(--muted);font-size:15px;line-height:1.6;margin:0 0 27px}\n\n/* ===== 온보딩 (기존) ===== */\n.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}\n.stack{display:grid;gap:12px}\n.choice{border:2px solid transparent;border-radius:16px;padding:20px 14px;background:var(--surface);text-align:left;font-size:17px;cursor:pointer;color:#333;min-height:76px}\n.choice.selected{background:var(--brand-primary-soft);border-color:var(--brand-primary);color:var(--text);font-weight:700;box-shadow:inset 0 0 0 1px var(--brand-primary)}\n.choice small{display:block;font-size:12px;margin-top:7px;color:#777}\n.panel{background:var(--brand-accent-soft);border-radius:20px;padding:20px;margin:20px 0;border:1px solid #FFE19A}\n.panel b{color:#9B6700}\n.field{margin:22px 0}\n.field label{display:block;font-weight:700;margin-bottom:10px}\n.field select{width:100%;padding:16px;border:1px solid #ddd;border-radius:12px;background:#fafafa;font-size:17px}\n.days{display:flex;gap:7px}\n.day{flex:1;padding:13px 0;border:0;border-radius:12px;background:#f1f1ef;cursor:pointer}\n.day.active{background:var(--brand-primary);color:#fff;font-weight:bold}\n.toggle{display:flex;justify-content:space-between;align-items:center;padding:20px;background:var(--surface);border-radius:16px}\n.switch{width:54px;height:31px;border:0;border-radius:20px;background:#ccc;position:relative;cursor:pointer}\n.switch:before{content:'';position:absolute;top:4px;left:4px;background:#fff;width:23px;height:23px;border-radius:50%;transition:.2s}\n.switch.on{background:var(--brand-primary)}\n.switch.on:before{left:27px}\n.time{display:flex;gap:8px;margin-top:25px}\n.time select{width:33.33%;border:0;border-radius:12px;background:#f5f5f3;padding:18px 6px;font-size:19px;text-align:center}\n.time.off{opacity:.35;pointer-events:none}\n\n/* ===== 가입 인트로 (기존 타임라인) ===== */\n.signup{text-align:center}\n.signup h1{margin-top:12px;margin-bottom:14px}\n.timeline-wrap{display:flex;align-items:stretch;gap:16px;margin:42px 0 34px;text-align:left}\n.timeline-labels{display:flex;flex-direction:column;justify-content:space-between;min-width:78px;color:#6f6d68;font-size:18px;font-weight:700;padding-top:8px;padding-bottom:8px}\n.timeline-label{height:108px;display:flex;align-items:center;justify-content:flex-end;padding-right:10px}\n.timeline-line{position:relative;width:22px;flex:0 0 22px}\n.timeline-line:before{content:'';position:absolute;left:9px;top:10px;bottom:10px;border-left:3px dashed #c6c4be}\n.dot{position:absolute;left:0;width:22px;height:22px;border-radius:50%;background:#ededeb;border:4px solid #fff;box-shadow:0 0 0 1px #d8d6d1}\n.dot.d1{top:8px}.dot.d2{top:133px}.dot.d3{top:258px}.dot.d4{top:383px;background:#8BE86D;box-shadow:0 0 0 1px #6cd64d}\n.timeline-cards{flex:1;display:flex;flex-direction:column;gap:18px}\n.bubble{padding:20px 22px;border-radius:20px;font-size:17px;line-height:1.45}\n.bubble strong{display:block;font-size:16px;font-weight:700;margin-bottom:6px}\n.bubble small{display:block;color:#777;margin-top:6px;font-size:14px}\n.bubble.b1{background:#f4f4f2}\n.bubble.b2{background:var(--brand-primary-soft)}\n.bubble.b3{background:#FFF2CC;border-left:5px solid var(--brand-accent)}\n.bubble.b4{background:var(--brand-primary);color:#fff}\n.bubble.b4 small{color:rgba(255,255,255,.6)}\n.signup-actions{margin-top:22px}\n.social-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:14px;border:0;border-radius:20px;background:#2D2A28;color:#fff;font-size:22px;font-weight:500;padding:22px 20px;cursor:pointer;font-family:inherit}\n.social-btn + .social-btn{margin-top:16px}\n.social-btn .icon{display:flex;align-items:center;justify-content:center;min-width:34px;font-size:30px;line-height:1}\n.social-btn.google .icon{font-weight:800;font-family:Arial,sans-serif;background:conic-gradient(from 220deg,#4285F4 0 25%,#34A853 25% 50%,#FBBC05 50% 75%,#EA4335 75% 100%);-webkit-background-clip:text;background-clip:text;color:transparent}\n.social-btn.email{background:var(--surface);color:#333}\n.social-btn.email .icon{font-size:24px}\n.or{display:flex;align-items:center;gap:12px;color:#b3b1ab;font-size:13px;margin:20px 0}\n.or:before,.or:after{content:'';flex:1;height:1px;background:#efeeeb}\n.notice{font-size:12px;color:#999;line-height:1.6;text-align:center;margin-top:14px}\n.login-link{text-align:center;margin-top:18px;font-size:15px;color:var(--muted)}\n.login-link button{border:0;background:none;color:var(--brand-primary);font-weight:700;font-size:15px;cursor:pointer}\n\n/* ===== 회원가입 폼 ===== */\n.sfield{margin:0 0 22px}\n.sfield label{display:block;font-weight:700;margin-bottom:10px;font-size:15px}\n.input-row{display:flex;gap:8px}\n.input{width:100%;padding:17px 16px;border:2px solid transparent;border-radius:14px;background:var(--surface);font-size:17px;color:var(--text);font-family:inherit;transition:border-color .2s,background .2s}\n.input::placeholder{color:#b3b1ab}\n.input:focus{outline:none;border-color:var(--brand-primary);background:#fff}\n.input.error{border-color:var(--danger);background:#fff}\n.input.ok{border-color:var(--success);background:#fff}\n.pw-wrap{position:relative}\n.pw-wrap .input{padding-right:60px}\n.eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;padding:8px}\n.side-btn{flex:0 0 auto;border:0;border-radius:14px;background:var(--brand-primary-soft);color:var(--text);font-weight:700;font-size:15px;padding:0 16px;cursor:pointer;white-space:nowrap}\n.side-btn:disabled{background:#f0f0ef;color:#b3b1ab;cursor:default}\n.hint{font-size:13px;margin-top:8px;line-height:1.5;color:var(--muted)}\n.hint.err{color:var(--danger)}\n.hint.ok{color:var(--success)}\n.code-boxes{display:flex;gap:8px;justify-content:space-between}\n.code-boxes input{width:100%;aspect-ratio:1/1.15;max-width:56px;text-align:center;font-size:24px;font-weight:700;border:2px solid transparent;border-radius:14px;background:var(--surface);font-family:inherit;color:var(--text)}\n.code-boxes input:focus{outline:none;border-color:var(--brand-primary);background:#fff}\n.code-boxes.error input{border-color:var(--danger)}\n.code-meta{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:14px;color:var(--muted)}\n.timer{color:var(--brand-primary);font-weight:700}\n.link{border:0;background:none;color:var(--text);text-decoration:underline;font-size:14px;cursor:pointer;padding:0}\n.rules{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px}\n.rule{font-size:13px;color:#b3b1ab;display:flex;align-items:center;gap:4px}\n.rule:before{content:'✓';font-weight:800}\n.rule.pass{color:var(--success)}\n.all-agree{display:flex;align-items:center;gap:14px;width:100%;padding:20px;border:2px solid transparent;border-radius:16px;background:var(--surface);font-size:18px;font-weight:700;cursor:pointer;text-align:left;color:#333;font-family:inherit}\n.all-agree.on{background:var(--brand-primary-soft);border-color:var(--brand-primary);color:var(--text)}\n.check{flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:#dcdad5;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:800;transition:background .2s}\n.all-agree.on .check,.term.on .check{background:var(--brand-primary)}\n.term-list{margin:14px 0 0;padding:0 6px;list-style:none}\n.term{display:flex;align-items:center;gap:12px;padding:13px 0}\n.term button.tick{display:flex;align-items:center;gap:12px;flex:1;border:0;background:none;padding:0;font-size:16px;color:#333;cursor:pointer;text-align:left;font-family:inherit}\n.term .check{flex-basis:22px;width:22px;height:22px;font-size:12px}\n.tag{font-size:13px;font-weight:700;margin-right:2px}\n.tag.req{color:var(--brand-primary)}\n.tag.opt{color:var(--muted)}\n.view{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 6px}\n.divider{height:1px;background:#efeeeb;margin:6px 0}\n.done{text-align:center;padding-top:40px}\n.acorn{width:120px;height:120px;margin:0 auto 26px;border-radius:50%;background:var(--brand-accent-soft);display:flex;align-items:center;justify-content:center;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}\n@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}\n.summary{text-align:left;background:var(--surface);border-radius:20px;padding:8px 20px;margin:30px 0 0}\n.summary div{display:flex;justify-content:space-between;gap:12px;padding:14px 0;font-size:15px}\n.summary div + div{border-top:1px solid #ebe9e5}\n.summary span{color:var(--muted);flex:0 0 auto}\n.summary b{color:var(--text);text-align:right;word-break:break-all}\n.badge{display:inline-block;background:var(--brand-primary);color:#fff;font-size:13px;font-weight:700;border-radius:20px;padding:6px 12px;margin-bottom:14px}\n\n/* ===== 공통 하단/모달 ===== */\n.bottom{position:absolute;bottom:34px;left:22px;right:22px}\n.next{width:100%;border:0;border-radius:17px;background:var(--brand-primary);color:#fff;font-size:21px;padding:20px;cursor:pointer;font-family:inherit}\n.next:disabled{background:#d7d5d0;cursor:default}\n.muted{display:block;text-align:center;color:#8b8983;margin-top:17px;background:none;border:0;width:100%;font-size:15px;cursor:pointer}\n.modal{position:fixed;inset:0;background:#0006;display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}\n.dialog{width:min(360px,100%);background:#fff;border-radius:20px;padding:25px;text-align:center}\n.dialog p{color:#777;line-height:1.6}\n.dialog button{padding:13px 20px;border:0;border-radius:12px;margin:5px;background:var(--brand-primary);color:#fff;font-weight:bold;cursor:pointer}\n.dialog button.ghost{background:#eee;color:#333}\n.sheet-bg{position:fixed;inset:0;background:#0006;display:flex;align-items:flex-end;justify-content:center;z-index:10}\n.sheet{width:100%;max-width:430px;background:#fff;border-radius:24px 24px 0 0;padding:26px 22px 30px;max-height:75dvh;display:flex;flex-direction:column;animation:up .25s ease-out}\n@keyframes up{from{transform:translateY(40px);opacity:0}}\n.sheet h2{font-size:20px;margin:0 0 14px}\n.sheet .body{overflow:auto;color:#555;font-size:14px;line-height:1.7;background:var(--surface);border-radius:14px;padding:16px;margin-bottom:18px}\n.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#2D2A28;color:#fff;font-size:14px;padding:12px 18px;border-radius:12px;z-index:20;animation:fade 2.2s forwards;white-space:nowrap}\n@keyframes fade{0%{opacity:0;transform:translate(-50%,8px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}\n.field select:focus,.time select:focus{outline:2px solid var(--brand-primary);outline-offset:2px}\n.next:focus-visible,.choice:focus-visible,.day:focus-visible,.social-btn:focus-visible,.all-agree:focus-visible,.side-btn:focus-visible,.tick:focus-visible{outline:3px solid var(--brand-accent);outline-offset:3px}\n@media(min-width:500px){.phone{min-height:850px;margin:25px auto;border-radius:30px;box-shadow:0 15px 45px #0001}}\n\n/* ===== [수정] 가입 인트로를 한 화면에 맞춤 ===== */\n.phone.signup-screen{padding:24px 22px 26px;display:flex;flex-direction:column}\n.signup{flex:1;display:flex;flex-direction:column}\n.signup h1{font-size:25px;margin:6px 0 10px;word-break:keep-all}\n.tl .bubble strong{word-break:keep-all}\n.signup .desc{font-size:15px;margin:0 0 18px}\n.tl{position:relative;display:flex;flex-direction:column;gap:12px;margin:0 0 20px;text-align:left}\n.tl:before{content:'';position:absolute;left:70px;top:18px;bottom:18px;border-left:3px dashed #c6c4be}\n.tl-row{display:flex;align-items:center;gap:12px}\n.tl-label{flex:0 0 50px;white-space:nowrap;text-align:right;color:#6f6d68;font-size:15px;font-weight:700}\n.tl-dot{position:relative;z-index:1;flex:0 0 20px;width:20px;height:20px;border-radius:50%;background:#ededeb;border:4px solid #fff;box-shadow:0 0 0 1px #d8d6d1}\n.tl-dot.end{background:#8BE86D;box-shadow:0 0 0 1px #6cd64d}\n.tl .bubble{flex:1;min-width:0;padding:13px 18px;border-radius:18px;font-size:15px}\n.tl .bubble strong{font-size:16px;margin-bottom:4px}\n.tl .bubble small{font-size:13px;margin-top:4px}\n.signup-actions{margin-top:auto}\n.social-btn{padding:18px 20px;font-size:19px;border-radius:18px}\n.social-btn + .social-btn{margin-top:12px}\n.social-btn .icon{font-size:26px;min-width:28px}\n.login-link{margin-top:16px;font-size:15px}\n.notice{margin-top:10px;font-size:12px}\n/* 작은 화면(높이 760px 이하)에서는 간격을 줄여 한 화면 유지 */\n@media (max-height:760px){\n  .phone.signup-screen{padding:20px 20px 22px}\n  .signup h1{font-size:23px;margin:2px 0 8px}\n  .signup .desc{font-size:14px;margin:0 0 16px}\n  .tl{gap:10px;margin:0 0 18px}\n  .tl .bubble{padding:11px 15px}\n  .tl .bubble strong{font-size:15px;margin-bottom:2px}\n  .tl .bubble small{font-size:12px;margin-top:2px}\n  .social-btn{padding:14px 18px;font-size:17px}\n  .social-btn + .social-btn{margin-top:10px}\n  .login-link{margin-top:12px;font-size:14px}\n  .notice{margin-top:8px;font-size:11px}\n}\n\n/* ===== [수정] 가입 완료 화면을 한 화면에 맞춤 ===== */\n.phone:has(.done){padding-bottom:116px}\n.done{padding-top:18px}\n.done .acorn{width:110px;height:110px;margin:0 auto 22px}\n.done .acorn svg{width:62px;height:68px}\n.done .badge{margin-bottom:12px}\n.done h1{font-size:25px;margin:0 0 10px;word-break:keep-all}\n.done .desc{font-size:15px;margin:0 0 22px}\n.done .summary{margin:0;padding:4px 18px}\n.done .summary div{padding:13px 0;font-size:14px}\n.phone:has(.done) .bottom{bottom:26px}\n@media (max-height:760px){\n  .phone:has(.done){padding-top:16px;padding-bottom:98px}\n  .done .acorn{width:76px;height:76px;margin-bottom:12px}\n  .done .acorn svg{width:44px;height:48px}\n  .done h1{font-size:23px;margin-bottom:8px}\n  .done .desc{font-size:14px;margin-bottom:12px}\n  .done .summary div{padding:9px 0;font-size:13px}\n  .phone:has(.done) .bottom{bottom:20px}\n}\n/* ===== Handy Korean Design System 적용 (Figma · Read me first) ===== */\nh1{font-family:'Bricolage Grotesque','Pretendard',system-ui,sans-serif;font-weight:700;letter-spacing:-1px}\nh1 .blue{color:var(--brand-text)}\n.bar{background:#E9E9E9}\n.bar.on{background:var(--brand)}\n.choice{border-radius:12px}\n.choice.selected{background:var(--brand-primary-soft);border-color:var(--brand);box-shadow:none;color:var(--text)}\n.panel{background:var(--brand-accent-soft);border-color:#FBE3B4;border-radius:12px}\n.panel b{color:var(--brand-accent)}\n.field select,.time select,.input,.code-boxes input{border-radius:12px}\n.day{border-radius:999px}\n.switch.on{background:var(--brand)}\n.next,.social-btn,.side-btn,.dialog button{border-radius:999px}\n.next{font-size:16px;font-weight:600;padding:18px;min-height:56px}\n.next:disabled{background:#E3E7E8;color:#9CA8AB}\n.social-btn{background:#181D2D}\n.social-btn.email{background:var(--surface);color:var(--text)}\n.all-agree,.summary,.sheet .body{border-radius:12px}\n.all-agree.on{border-color:var(--brand)}\n.all-agree.on .check,.term.on .check{background:var(--brand);color:#111311}\n.tag.req{color:var(--brand-text)}\n.timer{color:var(--brand-text)}\n.badge{background:var(--brand);color:#111311}\n.tl-dot.end{background:var(--brand);box-shadow:0 0 0 1px var(--brand)}\n.bubble.b3{background:var(--brand-accent-soft);border-left-color:var(--brand-accent)}\n.acorn{background:var(--brand-primary-soft)}\n.hk-done{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:var(--brand);color:#111311;font-family:'Bricolage Grotesque','Pretendard',system-ui,sans-serif;font-size:30px;font-weight:700;letter-spacing:-1px}\n@media (max-height:760px){.hk-done{width:46px;height:46px;font-size:22px;border-radius:13px}}\n.next:focus-visible,.choice:focus-visible,.day:focus-visible,.social-btn:focus-visible,.all-agree:focus-visible,.side-btn:focus-visible,.tick:focus-visible{outline-color:var(--brand-text)}\n<\/style>\n<\/head>\n<body>\n<main class=\"phone\" id=\"app\"><\/main>\n<script>\n/* =========================================================\n   흐름: 온보딩(step 0~4) → 가입 인트로(step 5) → 회원가입(step 6~11)\n   6 이메일 · 7 인증번호 · 8 비밀번호 · 9 닉네임 · 10 약관 · 11 완료\n   ========================================================= */\nlet step=0;\nconst data={language:'한국어',purpose:'',topics:[],level:'3급',period:'3개월',days:3,notify:true,ampm:'오후',hour:'7',minute:'00'};\n\n/* ---------- 온보딩 (기존 로직 유지) ---------- */\nconst titles=['언어를 선택해 주세요','한국어 단어 학습, 어떤 목적으로 배우려고 하시나요?','관심 있는 단어 주제는 무엇인가요?','학습 목표를 세워주세요','단어 학습은 몇 시쯤 하실 예정이실까요?'];\nconst langs=['한국어','Tiếng Việt','English','日本語'];\nconst purposes=['TOPIK 시험 준비해요','한국 여행을 준비해요','한국 유학을 준비해요','한국 취업을 준비해요'];\nconst topics=['TOPIK 시험','여행','유학','취업','일상생활','취미'];\nfunction choose(k,v,multi=false){if(multi){data[k]=data[k].includes(v)?data[k].filter(x=>x!==v):[...data[k],v]}else data[k]=v;render()}\nfunction options(arr,k,multi=false,grid=false){return `<div class=\"${grid?'grid':'stack'}\">${arr.map(v=>`<button class=\"choice ${(multi?data[k].includes(v):data[k]===v)?'selected':''}\" onclick=\"choose('${k}','${v}',${multi})\">${v}<\/button>`).join('')}<\/div>`}\nfunction select(k,arr){return `<select onchange=\"data.${k}=this.value;render()\">${arr.map(v=>`<option ${data[k]===v?'selected':''}>${v}<\/option>`).join('')}<\/select>`}\n\nfunction renderOnboarding(){\n  let html=`<div class=\"top\"><button class=\"back\" aria-label=\"뒤로\" onclick=\"prev()\">←<\/button><div class=\"bars\">${Array.from({length:5},(_,i)=>`<div class=\"bar ${i<=step?'on':''}\"><\/div>`).join('')}<\/div><\/div><h1>${titles[step]}<\/h1>`;\n  if(step===0) html+=`<p class=\"desc\">학습에 사용할 언어를 선택해 주세요.<br>기본 언어는 기기 및 다운로드 지역 정보를 기준으로 제안합니다.<\/p>`+options(langs,'language',false,true);\n  if(step===1) html+=`<p class=\"desc\">목적에 맞는 단어부터 준비해 드릴게요.<\/p>`+options(purposes,'purpose');\n  if(step===2) html+=`<p class=\"desc\">2개 이상 선택해 주세요. 관심 주제를 학습에 반영합니다.<\/p>`+options(topics,'topics',true,true);\n  if(step===3) html+=`<p class=\"desc\">나에게 맞는 학습 계획을 만들어 드릴게요.<\/p><div class=\"field\"><label>목표 TOPIK 급수<\/label>${select('level',['1급','2급','3급','4급','5급','6급'])}<\/div><div class=\"field\"><label>목표 학습 기간<\/label>${select('period',['1개월','2개월','3개월','6개월','12개월'])}<\/div><div class=\"field\"><label>주간 학습 일수<\/label><div class=\"days\">${[1,2,3,4,5,6,7].map(n=>`<button class=\"day ${data.days===n?'active':''}\" onclick=\"choose('days',${n})\">${n}<\/button>`).join('')}<\/div><\/div><div class=\"panel\"><b>나의 학습 계획<\/b><p>TOPIK ${data.level} · ${data.period} · 주 ${data.days}일 학습<\/p><small>목표에 따라 추천 단어와 학습량이 조정됩니다.<\/small><\/div>`;\n  if(step===4) html+=`<p class=\"desc\">매일 같은 시간에 학습하면 습관을 만들기 쉬워요.<\/p><div class=\"toggle\"><b>학습 알림 받기<\/b><button class=\"switch ${data.notify?'on':''}\" aria-label=\"알림 설정\" onclick=\"data.notify=!data.notify;render()\"><\/button><\/div><div class=\"time ${data.notify?'':'off'}\">${select('ampm',['오전','오후'])}${select('hour',Array.from({length:12},(_,i)=>String(i+1)))}${select('minute',Array.from({length:12},(_,i)=>String(i*5).padStart(2,'0')))}<\/div><p class=\"desc\" style=\"margin-top:20px\">${data.notify?`매일 ${data.ampm} ${data.hour}시 ${data.minute}분에 알려드릴게요.`:'알림 없이도 학습할 수 있습니다.'}<\/p>`;\n  const disabled=(step===1&&!data.purpose)||(step===2&&data.topics.length<2);\n  html+=`<div class=\"bottom\"><button class=\"next\" ${disabled?'disabled':''} onclick=\"next()\">${step===4?(data.notify?'알림 받기':'다음'):'다음'}<\/button>${step===4?'<button class=\"muted\" onclick=\"go(5)\">나중에<\/button>':''}<\/div>`;\n  return html;\n}\n\n/* ---------- 가입 인트로 (기존 타임라인 + 이메일 가입 추가) ---------- */\nfunction renderIntro(){\n  return `<div class=\"signup\"><h1><span class=\"blue\">Handy Korean과 함께<\/span><br>매일 한국어 단어를 쌓아볼까요?<\/h1><p class=\"desc\">하루의 작은 학습이 목표 달성으로 이어져요.<\/p><div class=\"tl\"><div class=\"tl-row\"><span class=\"tl-label\">첫날<\/span><span class=\"tl-dot\"><\/span><div class=\"bubble b1\"><strong>안녕하세요!<\/strong><small>첫날 · 첫 단어<\/small><\/div><\/div><div class=\"tl-row\"><span class=\"tl-label\">1주 뒤<\/span><span class=\"tl-dot\"><\/span><div class=\"bubble b2\"><strong>매일 새로운 표현을 익혀요.<\/strong><small>1주 뒤 · 학습 습관<\/small><\/div><\/div><div class=\"tl-row\"><span class=\"tl-label\">한 달 뒤<\/span><span class=\"tl-dot\"><\/span><div class=\"bubble b3\"><strong>TOPIK ${data.level}에 한 걸음 더 가까이!<\/strong><small>한 달 뒤 · 실력 성장<\/small><\/div><\/div><div class=\"tl-row\"><span class=\"tl-label\">완료<\/span><span class=\"tl-dot end\"><\/span><div class=\"bubble b4\"><strong>나만의 한국어 단어장 완성<\/strong><small>꾸준한 학습의 결과<\/small><\/div><\/div><\/div>\n  <div class=\"signup-actions\">\n    <button class=\"social-btn apple\" onclick=\"social('Apple')\"><span class=\"icon\"><\/span><span>Apple로 계속하기<\/span><\/button>\n    <button class=\"social-btn google\" onclick=\"social('Google')\"><span class=\"icon\">G<\/span><span>Google로 계속하기<\/span><\/button>\n    <!-- 이메일 가입 영역: 숨김 처리 (다시 노출하려면 hidden 속성 제거) -->\n    <div class=\"or\" hidden>또는<\/div>\n    <button class=\"social-btn email\" hidden onclick=\"f.method='이메일';go(6)\"><span class=\"icon\">✉<\/span><span>이메일로 가입하기<\/span><\/button>\n    <p class=\"login-link\">이미 계정이 있나요? <button onclick=\"toast('로그인 화면은 별도로 연결됩니다')\">로그인<\/button><\/p>\n    <p class=\"notice\">계속하면 서비스 이용약관 및 개인정보 처리방침에 동의하는 것으로 간주됩니다.<\/p>\n  <\/div><\/div>`;\n}\n\n/* ---------- 회원가입 ---------- */\nconst f={email:'',code:['','','','','',''],sentCode:'',pw:'',pw2:'',showPw:false,nick:'',nickChecked:null,\n  terms:{age:false,service:false,privacy:false,push:false},method:'이메일'};\nlet timerId=null,remain=0,codeError=false;\nconst TERMS=[\n  {k:'age',req:true,label:'만 14세 이상입니다'},\n  {k:'service',req:true,label:'서비스 이용약관 동의',doc:'Handy Korean 서비스 이용약관\\n\\n제1조(목적) 본 약관은 Handy Korean(이하 \"서비스\")의 이용 조건 및 절차, 회사와 회원 간의 권리·의무를 규정함을 목적으로 합니다.\\n\\n제2조(회원가입) 회원은 회사가 정한 절차에 따라 가입 신청을 하고, 회사가 이를 승낙함으로써 회원가입이 완료됩니다.\\n\\n제3조(서비스 제공) 회사는 단어 학습, 복습 알림, 학습 통계 등의 서비스를 제공합니다.\\n\\n※ 본 내용은 화면 확인용 예시 문구입니다.'},\n  {k:'privacy',req:true,label:'개인정보 수집·이용 동의',doc:'개인정보 수집·이용 안내\\n\\n• 수집 항목: 이메일, 비밀번호(암호화), 닉네임, 학습 설정 정보\\n• 이용 목적: 회원 식별, 맞춤 학습 계획 제공, 고객 문의 대응\\n• 보유 기간: 회원 탈퇴 시까지 (관계 법령에 따라 보존이 필요한 경우 해당 기간)\\n\\n※ 본 내용은 화면 확인용 예시 문구입니다.'},\n  {k:'push',req:false,label:'학습 알림 수신',doc:'학습 알림 수신 동의 (선택)\\n\\n온보딩에서 설정한 시간에 맞춰 기기에서 학습 알림을 띄워 드립니다. 설정 > 알림에서 언제든 변경할 수 있습니다.'}\n];\nconst emailOk=v=>/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(v);\nconst pwRules=v=>({len:v.length>=8&&v.length<=20,eng:/[A-Za-z]/.test(v),num:/\\d/.test(v),sym:/[^A-Za-z0-9]/.test(v)});\nconst pwOk=v=>Object.values(pwRules(v)).every(Boolean);\nconst nickOk=v=>/^[가-힣A-Za-z0-9]{2,10}$/.test(v);\nconst reqAgreed=()=>TERMS.filter(t=>t.req).every(t=>f.terms[t.k]);\nconst allAgreed=()=>TERMS.every(t=>f.terms[t.k]);\nconst esc=s=>String(s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\n\nfunction sHeader(){\n  const progress=step-5; // 6→1 … 10→5\n  return `<div class=\"top\"><button class=\"back\" aria-label=\"뒤로\" onclick=\"prev()\">←<\/button><div class=\"bars\">${Array.from({length:5},(_,i)=>`<div class=\"bar ${i<progress?'on':''}\"><\/div>`).join('')}<\/div><\/div>`;\n}\nfunction sBottom(label,disabled,extra=''){return `<div class=\"bottom\"><button class=\"next\" id=\"nextBtn\" ${disabled?'disabled':''} onclick=\"next()\">${label}<\/button>${extra}<\/div>`}\nfunction rulesHtml(r){return [['len','8~20자'],['eng','영문'],['num','숫자'],['sym','특수문자']].map(([k,l])=>`<span class=\"rule ${r[k]?'pass':''}\">${l}<\/span>`).join('')}\n\nfunction renderSignup(){\n  if(step===6){\n    const bad=f.email&&!emailOk(f.email);\n    return sHeader()+`<h1>이메일을 입력해 주세요<\/h1><p class=\"desc\">로그인과 비밀번호 찾기에 사용돼요.<\/p>\n    <div class=\"sfield\"><label for=\"email\">이메일<\/label>\n      <input id=\"email\" class=\"input ${bad?'error':''}\" type=\"email\" inputmode=\"email\" autocomplete=\"email\" placeholder=\"dotori@example.com\" value=\"${esc(f.email)}\" oninput=\"f.email=this.value.trim();update6()\">\n      <p class=\"hint ${bad?'err':''}\" id=\"emailHint\">${bad?'올바른 이메일 형식이 아니에요.':'입력한 이메일로 6자리 인증번호를 보내드려요.'}<\/p><\/div>`\n      +sBottom('인증번호 받기',!emailOk(f.email));\n  }\n  if(step===7){\n    return sHeader()+`<h1>인증번호를 입력해 주세요<\/h1><p class=\"desc\"><b style=\"color:var(--text)\">${esc(f.email)}<\/b>으로<br>6자리 인증번호를 보냈어요.<\/p>\n    <div class=\"code-boxes ${codeError?'error':''}\" id=\"codeBoxes\">${f.code.map((c,i)=>`<input inputmode=\"numeric\" maxlength=\"1\" aria-label=\"인증번호 ${i+1}번째\" value=\"${c}\" oninput=\"codeInput(${i},this)\" onkeydown=\"codeKey(${i},event)\" onpaste=\"codePaste(event)\">`).join('')}<\/div>\n    <div class=\"code-meta\"><span>남은 시간 <span class=\"timer\" id=\"timer\">${fmt(remain)}<\/span><\/span><button class=\"link\" onclick=\"sendCode(true)\">인증번호 재전송<\/button><\/div>\n    <p class=\"hint ${codeError?'err':''}\" id=\"codeHint\" style=\"margin-top:16px\">${codeError?'인증번호가 일치하지 않아요. 다시 확인해 주세요.':demoHint()}<\/p>`\n      +sBottom('확인',f.code.join('').length<6||remain<=0,'<button class=\"muted\" onclick=\"go(6)\">이메일 다시 입력하기<\/button>');\n  }\n  if(step===8){\n    const mismatch=f.pw2&&f.pw!==f.pw2,match=f.pw2&&f.pw===f.pw2&&pwOk(f.pw);\n    return sHeader()+`<h1>비밀번호를 설정해 주세요<\/h1><p class=\"desc\">영문, 숫자, 특수문자를 조합해 8~20자로 만들어 주세요.<\/p>\n    <div class=\"sfield\"><label for=\"pw\">비밀번호<\/label><div class=\"pw-wrap\">\n      <input id=\"pw\" class=\"input\" type=\"${f.showPw?'text':'password'}\" autocomplete=\"new-password\" maxlength=\"20\" placeholder=\"비밀번호 입력\" value=\"${esc(f.pw)}\" oninput=\"f.pw=this.value;update8()\">\n      <button class=\"eye\" onclick=\"f.showPw=!f.showPw;render();focusEnd('pw')\">${f.showPw?'숨기기':'보기'}<\/button><\/div>\n      <div class=\"rules\" id=\"rules\">${rulesHtml(pwRules(f.pw))}<\/div><\/div>\n    <div class=\"sfield\"><label for=\"pw2\">비밀번호 확인<\/label><div class=\"pw-wrap\">\n      <input id=\"pw2\" class=\"input ${mismatch?'error':match?'ok':''}\" type=\"${f.showPw?'text':'password'}\" autocomplete=\"new-password\" maxlength=\"20\" placeholder=\"비밀번호 다시 입력\" value=\"${esc(f.pw2)}\" oninput=\"f.pw2=this.value;update8()\"><\/div>\n      <p class=\"hint ${mismatch?'err':match?'ok':''}\" id=\"pw2Hint\">${mismatch?'비밀번호가 일치하지 않아요.':match?'비밀번호가 일치해요.':'&nbsp;'}<\/p><\/div>`\n      +sBottom('다음',!(pwOk(f.pw)&&f.pw===f.pw2));\n  }\n  if(step===9){\n    const ok=f.nickChecked===true,dup=f.nickChecked===false,bad=f.nick&&!nickOk(f.nick);\n    return sHeader()+`<h1>Handy Korean에서 사용할<br>닉네임을 알려주세요<\/h1><p class=\"desc\">학습 랭킹과 친구 화면에 표시돼요.<\/p>\n    <div class=\"sfield\"><label for=\"nick\">닉네임<\/label><div class=\"input-row\">\n      <input id=\"nick\" class=\"input ${bad||dup?'error':ok?'ok':''}\" maxlength=\"10\" placeholder=\"2~10자 한글·영문·숫자\" value=\"${esc(f.nick)}\" oninput=\"f.nick=this.value.trim();f.nickChecked=null;update9()\">\n      <button class=\"side-btn\" id=\"dupBtn\" ${nickOk(f.nick)&&f.nickChecked===null?'':'disabled'} onclick=\"checkNick()\">중복 확인<\/button><\/div>\n      <p class=\"hint ${bad||dup?'err':ok?'ok':''}\" id=\"nickHint\">${bad?'2~10자의 한글, 영문, 숫자만 사용할 수 있어요.':dup?'이미 사용 중인 닉네임이에요.':ok?'사용할 수 있는 닉네임이에요!':'특수문자와 공백은 사용할 수 없어요.'}<\/p><\/div>`\n      +sBottom('다음',!ok);\n  }\n  if(step===10){\n    return sHeader()+`<h1>약관에 동의해 주세요<\/h1><p class=\"desc\">Handy Korean 서비스 이용을 위해 필요한 약관이에요.<\/p>\n    <button class=\"all-agree ${allAgreed()?'on':''}\" onclick=\"toggleAll()\"><span class=\"check\">✓<\/span>약관 전체 동의<\/button>\n    <ul class=\"term-list\">${TERMS.map((t,i)=>`${i===3?'<li class=\"divider\"><\/li>':''}<li class=\"term ${f.terms[t.k]?'on':''}\"><button class=\"tick\" onclick=\"f.terms['${t.k}']=!f.terms['${t.k}'];render()\"><span class=\"check\">✓<\/span><span><span class=\"tag ${t.req?'req':'opt'}\">[${t.req?'필수':'선택'}]<\/span> ${t.label}<\/span><\/button>${t.doc?`<button class=\"view\" aria-label=\"${t.label} 보기\" onclick=\"openTerm('${t.k}')\">›<\/button>`:''}<\/li>`).join('')}<\/ul>`\n      +sBottom('가입 완료',!reqAgreed());\n  }\n  if(step===11){\n    const name=f.method==='이메일'?f.nick:`${f.method} 사용자`;\n    return `<div class=\"done\"><div class=\"acorn\">${acornSvg()}<\/div><span class=\"badge\">가입 완료<\/span>\n    <h1><span class=\"blue\">${esc(name)}<\/span>님,<br>환영해요!<\/h1>\n    <p class=\"desc\">오늘부터 Handy Korean과 함께<br>한국어 단어를 하나씩 모아볼까요?<\/p>\n    <div class=\"summary\">\n      <div><span>학습 언어<\/span><b>${esc(data.language)}<\/b><\/div>\n      <div><span>학습 목적<\/span><b>${esc(data.purpose||'미선택')}<\/b><\/div>\n      <div><span>관심 주제<\/span><b>${esc(data.topics.join(', ')||'미선택')}<\/b><\/div>\n      <div><span>목표<\/span><b>TOPIK ${esc(data.level)} · ${esc(data.period)} · 주 ${data.days}일<\/b><\/div>\n      <div><span>학습 알림<\/span><b>${data.notify?`${esc(data.ampm)} ${esc(data.hour)}:${esc(data.minute)}`:'끔'}<\/b><\/div>\n      <div><span>가입 방법<\/span><b>${esc(f.method)}${f.method==='이메일'?' · '+esc(f.email):''}<\/b><\/div>\n    <\/div><\/div>`\n      +sBottom('첫 단어 학습 시작하기',false);\n  }\n  return '';\n}\n\n/* ---------- 메인 렌더 ---------- */\nfunction render(){\n  const app=document.getElementById('app');\n  app.className='phone'+(step===5?' signup-screen':step>=6?' form-screen':'');\n  app.innerHTML=step<5?renderOnboarding():step===5?renderIntro():renderSignup();\n}\n\n/* ---------- 입력 중 부분 업데이트 (포커스 유지) ---------- */\nfunction update6(){\n  const bad=f.email&&!emailOk(f.email),el=document.getElementById('email'),hint=document.getElementById('emailHint');\n  el.classList.toggle('error',!!bad);hint.className='hint'+(bad?' err':'');\n  hint.textContent=bad?'올바른 이메일 형식이 아니에요.':'입력한 이메일로 6자리 인증번호를 보내드려요.';\n  document.getElementById('nextBtn').disabled=!emailOk(f.email);\n}\nfunction update8(){\n  document.getElementById('rules').innerHTML=rulesHtml(pwRules(f.pw));\n  const mismatch=f.pw2&&f.pw!==f.pw2,match=f.pw2&&f.pw===f.pw2&&pwOk(f.pw);\n  document.getElementById('pw2').className='input'+(mismatch?' error':match?' ok':'');\n  const hint=document.getElementById('pw2Hint');\n  hint.className='hint'+(mismatch?' err':match?' ok':'');\n  hint.innerHTML=mismatch?'비밀번호가 일치하지 않아요.':match?'비밀번호가 일치해요.':'&nbsp;';\n  document.getElementById('nextBtn').disabled=!(pwOk(f.pw)&&f.pw===f.pw2);\n}\nfunction update9(){\n  const bad=f.nick&&!nickOk(f.nick),hint=document.getElementById('nickHint');\n  document.getElementById('nick').className='input'+(bad?' error':'');\n  hint.className='hint'+(bad?' err':'');\n  hint.textContent=bad?'2~10자의 한글, 영문, 숫자만 사용할 수 있어요.':'특수문자와 공백은 사용할 수 없어요.';\n  document.getElementById('dupBtn').disabled=!nickOk(f.nick);\n  document.getElementById('nextBtn').disabled=true;\n}\nfunction focusEnd(id){const el=document.getElementById(id);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}}\n\n/* ---------- 인증번호 (데모) ---------- */\nconst fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;\nconst demoHint=()=>`데모용 인증번호: <b style=\"color:var(--brand-primary)\">${f.sentCode}<\/b>`;\nfunction sendCode(resend){\n  f.sentCode=String(Math.floor(100000+Math.random()*900000));\n  f.code=['','','','','',''];codeError=false;remain=180;\n  clearInterval(timerId);\n  timerId=setInterval(()=>{remain--;const t=document.getElementById('timer');if(t)t.textContent=fmt(Math.max(remain,0));\n    if(remain<=0){clearInterval(timerId);const hint=document.getElementById('codeHint');if(hint){hint.className='hint err';hint.textContent='인증 시간이 만료됐어요. 인증번호를 재전송해 주세요.'}const b=document.getElementById('nextBtn');if(b)b.disabled=true}},1000);\n  if(resend){toast('인증번호를 다시 보냈어요');render();focusCode(0)}\n}\nfunction focusCode(i){const box=document.querySelectorAll('#codeBoxes input')[i];if(box)box.focus()}\nfunction codeInput(i,el){\n  el.value=el.value.replace(/\\D/g,'').slice(-1);f.code[i]=el.value;\n  if(codeError){codeError=false;document.getElementById('codeBoxes').classList.remove('error');const hint=document.getElementById('codeHint');hint.className='hint';hint.innerHTML=demoHint()}\n  if(el.value&&i<5)focusCode(i+1);\n  document.getElementById('nextBtn').disabled=f.code.join('').length<6||remain<=0;\n  if(f.code.join('').length===6&&remain>0)next();\n}\nfunction codeKey(i,e){if(e.key==='Backspace'&&!f.code[i]&&i>0)focusCode(i-1)}\nfunction codePaste(e){\n  const d=(e.clipboardData||window.clipboardData).getData('text').replace(/\\D/g,'').slice(0,6);if(!d)return;\n  e.preventDefault();f.code=d.padEnd(6,' ').split('').map(c=>c.trim());\n  document.querySelectorAll('#codeBoxes input').forEach((el,i)=>el.value=f.code[i]);\n  focusCode(Math.min(d.length,5));document.getElementById('nextBtn').disabled=d.length<6;\n  if(d.length===6)next();\n}\nfunction checkNick(){const taken=['handykorean','handy korean','admin','관리자','다람쥐'];f.nickChecked=!taken.includes(f.nick.toLowerCase());render()}\nfunction toggleAll(){const v=!allAgreed();TERMS.forEach(t=>f.terms[t.k]=v);render()}\nfunction openTerm(k){\n  const t=TERMS.find(x=>x.k===k);\n  document.body.insertAdjacentHTML('beforeend',`<div class=\"sheet-bg\" id=\"sheet\" onclick=\"if(event.target===this)this.remove()\"><div class=\"sheet\" role=\"dialog\" aria-label=\"${t.label}\"><h2>${t.label}<\/h2><div class=\"body\">${esc(t.doc).replace(/\\n/g,'<br>')}<\/div><button class=\"next\" onclick=\"f.terms['${k}']=true;document.getElementById('sheet').remove();render()\">동의하기<\/button><\/div><\/div>`);\n}\n\n/* ---------- 이동 ---------- */\nfunction go(s){step=s;render();window.scrollTo(0,0);\n  if(s===6)focusEnd('email');if(s===7)focusCode(0);if(s===8)focusEnd('pw');if(s===9)focusEnd('nick');\n}\nfunction prev(){\n  if(step===10&&f.method!=='이메일'){go(5);return}\n  if(step===7)clearInterval(timerId);\n  go(Math.max(0,step-1));\n}\nfunction next(){\n  // 온보딩\n  if(step===4&&data.notify){\n    document.body.insertAdjacentHTML('beforeend',`<div class=\"modal\" id=\"modal\"><div class=\"dialog\"><h2>학습 알림을 허용할까요?<\/h2><p>매일 ${data.ampm} ${data.hour}시 ${data.minute}분에 학습을 알려드려요.<\/p><button class=\"ghost\" onclick=\"document.getElementById('modal').remove();go(5)\">허용 안 함<\/button><button onclick=\"document.getElementById('modal').remove();requestNotification()\">허용<\/button><\/div><\/div>`);\n    return;\n  }\n  if(step<5){saveOnboarding();go(step+1);return}\n  // 회원가입\n  if(step===6){sendCode(false);go(7);return}\n  if(step===7){\n    if(f.code.join('')!==f.sentCode){codeError=true;f.code=['','','','','',''];render();focusCode(0);return}\n    clearInterval(timerId);toast('이메일 인증이 완료됐어요');go(8);return;\n  }\n  if(step===10){saveAccount();go(11);return}\n  if(step===11){\n    document.body.insertAdjacentHTML('beforeend',`<div class=\"modal\" id=\"modal\"><div class=\"dialog\"><h2>학습 화면으로 이동<\/h2><p>실제 앱에서는 여기서 오늘의 단어 학습이 시작돼요.<\/p><button onclick=\"document.getElementById('modal').remove()\">확인<\/button><\/div><\/div>`);\n    return;\n  }\n  go(step+1);\n}\nasync function requestNotification(){if('Notification' in window){try{await Notification.requestPermission()}catch(e){}}go(5)}\nfunction social(provider){\n  f.method=provider;saveOnboarding();\n  document.body.insertAdjacentHTML('beforeend',`<div class=\"modal\" id=\"modal\"><div class=\"dialog\"><h2>${provider}로 계속하기<\/h2><p>실제 앱에서는 ${provider} 인증(OAuth) 후<br>약관 동의 단계로 이어집니다.<\/p><button class=\"ghost\" onclick=\"document.getElementById('modal').remove()\">취소<\/button><button onclick=\"document.getElementById('modal').remove();go(10)\">계속<\/button><\/div><\/div>`);\n}\nfunction saveOnboarding(){try{localStorage.setItem('dotori_onboarding',JSON.stringify(data))}catch(e){}}\nfunction saveAccount(){try{localStorage.setItem('dotori_account',JSON.stringify({method:f.method,email:f.method==='이메일'?f.email:'',nickname:f.nick,terms:f.terms,onboarding:data,createdAt:new Date().toISOString()}))}catch(e){}}\nfunction toast(msg){document.querySelectorAll('.toast').forEach(t=>t.remove());document.body.insertAdjacentHTML('beforeend',`<div class=\"toast\">${msg}<\/div>`);setTimeout(()=>document.querySelector('.toast')?.remove(),2300)}\nfunction acornSvg(){return `<span class=\"hk-done\" aria-hidden=\"true\">Hk<\/span>`}\n\nrender();\n<\/script>\n<script>\n/* [프로토타입 연동] 회원가입 완료(step 11)에서 '시작하기'를 누르면 메인으로 돌아가요 */\n(function(){\n  var _next = next;\n  window.next = function(){\n    if(step === 11){\n      try{ parent.postMessage({type:'dotori-onboarding-done', level:data.level, lang:data.language, period:data.period, days:data.days, notify:data.notify, ampm:data.ampm, hour:data.hour, minute:data.minute, nick:(typeof f!=='undefined' && f.nick) || ''}, '*'); }catch(e){}\n      return;\n    }\n    return _next();\n  };\n})();\n<\/script>\n<\/body>\n<\/html>\n";
+const PARTNER_URL = 'https://nachimbanedu.com/';
+const PARTNER_LOGO = 'data:image/png;base64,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';
+const WORDS = [
+ {id:1, word:'약속', pos:'명사', pron:'약쏙', mean:'Promise, appointment', ex:'내일 친구와 약속이 있어요.', exT:'I have plans with a friend tomorrow.'},
+ {id:2, word:'경험', pos:'명사', pron:'경험', mean:'Experience', ex:'여행은 좋은 경험이에요.', exT:'Traveling is a good experience.'},
+ {id:3, word:'날씨', pos:'명사', pron:'날씨', mean:'Weather', ex:'오늘은 날씨가 맑아요.', exT:'The weather is clear today.'},
+ {id:4, word:'준비', pos:'명사', pron:'준비', mean:'Preparation', ex:'시험 준비를 하고 있어요.', exT:'I’m preparing for the exam.'},
+ {id:5, word:'연습', pos:'명사', pron:'연습', mean:'Practice', ex:'매일 발음 연습을 해요.', exT:'I practice pronunciation every day.'},
+ {id:6, word:'계획', pos:'명사', pron:'계획', mean:'Plan', ex:'주말에 무슨 계획이 있어요?', exT:'Do you have any plans for the weekend?'},
+ {id:7, word:'습관', pos:'명사', pron:'습꽌', mean:'Habit', ex:'일찍 일어나는 습관이 생겼어요.', exT:'I got into the habit of getting up early.'},
+ {id:8, word:'걱정', pos:'명사', pron:'걱쩡', mean:'Worry', ex:'시험 때문에 걱정이 많아요.', exT:'I’m very worried about the exam.'},
+ {id:9, word:'식당', pos:'명사', pron:'식땅', mean:'Restaurant', ex:'학교 앞 식당에서 점심을 먹어요.', exT:'I eat lunch at the restaurant near school.'},
+ {id:10, word:'졸업', pos:'명사', pron:'조럽', mean:'Graduation', ex:'내년에 대학교를 졸업해요.', exT:'I graduate from university next year.'},
+ {id:11, word:'휴가', pos:'명사', pron:'휴가', mean:'Vacation', ex:'여름 휴가 때 바다에 가요.', exT:'I go to the beach on summer vacation.'},
+ {id:12, word:'감기', pos:'명사', pron:'감기', mean:'Cold (illness)', ex:'감기에 걸려서 병원에 갔어요.', exT:'I caught a cold and went to the hospital.'},
+ {id:13, word:'복잡하다', pos:'형용사', pron:'복짜파다', mean:'Crowded, complicated', ex:'출근 시간에는 지하철이 복잡해요.', exT:'The subway is crowded during rush hour.'},
+ {id:14, word:'늦다', pos:'형용사', pron:'늗따', mean:'Late', ex:'버스를 놓쳐서 회의에 늦었어요.', exT:'I missed the bus and was late for the meeting.'},
+ {id:15, word:'편하다', pos:'형용사', pron:'편하다', mean:'Comfortable', ex:'이 신발은 정말 편해요.', exT:'These shoes are really comfortable.'},
+ {id:16, word:'지갑', pos:'명사', pron:'지갑', mean:'Wallet', ex:'지하철에서 지갑을 잃어버렸어요.', exT:'I lost my wallet on the subway.'},
+ {id:17, word:'국수', pos:'명사', pron:'국쑤', mean:'Noodles', ex:'점심에 따뜻한 국수를 먹었어요.', exT:'I had warm noodles for lunch.'},
+ {id:18, word:'소개하다', pos:'동사', pron:'소개하다', mean:'To introduce', ex:'제 친구를 소개할게요.', exT:'Let me introduce my friend.'},
+ {id:19, word:'빌리다', pos:'동사', pron:'빌리다', mean:'To borrow', ex:'도서관에서 책을 빌렸어요.', exT:'I borrowed a book from the library.'},
+ {id:20, word:'정하다', pos:'동사', pron:'정하다', mean:'To decide', ex:'여행 날짜를 아직 못 정했어요.', exT:'I haven’t decided the travel date yet.'}
+];
+const WOD = {word:'약속', pron:'약쏙', mean:'Promise, appointment'};
+const LEVELS = [
+ {lv:1, t:'TOPIK I · 1급', d:'한글을 읽고 인사할 수 있어요'},
+ {lv:2, t:'TOPIK I · 2급', d:'일상적인 대화를 조금 할 수 있어요'},
+ {lv:3, t:'TOPIK II · 3급', d:'익숙한 주제로 이야기할 수 있어요'},
+ {lv:4, t:'TOPIK II · 4급', d:'뉴스나 글을 대체로 이해해요'},
+ {lv:5, t:'TOPIK II · 5급', d:'업무나 학업에서 한국어를 써요'},
+ {lv:6, t:'TOPIK II · 6급', d:'전문적인 주제도 이해해요'}
+];
+const NOTIS = [
+ {t:'오늘의 단어 5개가 기다려요', d:'오후 8:00 · 일일 학습 알림'},
+ {t:'잊기 전에 복습할 단어가 있어요', d:'오후 1:00 · 복습 알림'},
+ {t:'7일 연속 학습을 이어가고 있어요', d:'어제 · 연속 학습'}
+];
+
+let S;
+function fresh(){
+  return {book:2, goal:Number(goalSel.value)||5, learned:[], status:{}, fav:{8:true,12:true,13:true,16:true,19:true,20:true}, reviewedToday:{},
+    past:{8:true,12:true,13:true,16:true,17:true,18:true,19:true,20:true},
+    get reviewDue(){ return WORDS.filter(w=>this.fav[w.id] && !this.reviewedToday[w.id]).length; },
+    streak:5, studiedToday:false,
+    period:S?S.period:'3개월', days:S?S.days:5, lang:S?S.lang:'한국어',
+    noti:S?S.noti:{on:true, ampm:'오후', hour:'8', minute:'00'}, notiEdit:false,
+    celebrated:false, offline:S?S.offline:false, showP1:S?S.showP1:true,
+    view:'home', tab:'home', session:null, flipped:false, lastResult:null, unread:2, notiUnread:{0:true,1:true},
+    loading:false, sheet:null, ob:{step:1, lv:2, goal:5}, preset:'S1', celebrateNow:false};
+}
+const goalSel = document.getElementById('goalSel');
+S = fresh();
+
+const app = document.getElementById('app');
+const $ = id => document.getElementById(id);
+const bookName = () => `TOPIK ${S.book}급 필수 단어`;
+
+/* ---------- derived state ---------- */
+function homeState(){
+  if(!S.book) return 'S0';
+  if(S.reviewDue >= 50) return 'S4';
+  if(S.learned.length >= S.goal) return 'S3';
+  if(S.learned.length > 0) return 'S2';
+  return 'S1';
+}
+function ctaLabel(){
+  if(!S.book) return '단어장 선택하기';
+  if(S.reviewDue >= 50) return '복습 50개만 하기';
+  if(S.reviewDue > 0) return `복습 ${S.reviewDue}개부터 시작`;
+  if(S.learned.length === 0) return '학습 시작하기';
+  if(S.learned.length < S.goal) return '이어서 학습하기';
+  return '추가 학습하기';
+}
+const fmt = n => n > 999 ? '999+' : String(n);
+
+/* ---------- icons ---------- */
+const I = {
+  eye:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+  eyeOff:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.8 3.7M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6l6 6"/></svg>',
+  close:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  speak:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 8a5 5 0 0 1 0 8"/><path d="M17.7 5a9 9 0 0 1 0 14"/><path d="M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5"/></svg>',
+  arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg>',
+  sticker:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.7 4.7 3.5 7.6 9 9c-5.5 1.4 -8.3 4.3 -9 9c-.7 -4.7 -3.5 -7.6 -9 -9c5.5 -1.4 8.3 -4.3 9 -9z" fill="currentColor"/></svg>',
+  logo:'<span class="hk-mark" aria-hidden="true">Hk</span>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg>',
+  books:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z"/><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg>',
+  test:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="m9 12 2 2 4-4"/></svg>',
+  stats:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"/><path d="M4 20h14"/></svg>',
+  my:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/></svg>'
+};
+
+/* ---------- views ---------- */
+function tabbar(){
+  const tabs = [
+    ['home','홈'],
+    ['books','단어장'],
+    // ['test','테스트'],  // [런칭 이후 진행] 단어 테스트 탭: 최초 출시에서는 숨김. 다시 노출하려면 주석을 풀고 .tabbar를 repeat(5,1fr)로 바꾸세요.
+    ['stats','통계'],
+    ['my','마이']
+  ];
+  return `<nav class="tabbar" aria-label="하단 탭">${tabs.map(([k,n])=>`<button class="tab" data-action="tab" data-tab="${k}" ${S.tab===k?'aria-current="page"':''}>${I[k]}<span>${n}</span><i class="tab-dot"></i></button>`).join('')}</nav>`;
+}
+function subHead(title){
+  return `<div class="sub-head"><button class="back" data-action="back" aria-label="뒤로">${I.back}</button><h2>${title}</h2></div>`;
+}
+
+function viewHome(){
+  const bell = S.offline
+    ? `<span class="pill"><span class="dot"></span>오프라인 모드</span>`
+    : `<button class="icon-btn" data-action="noti" aria-label="알림${S.unread?`, 읽지 않은 알림 ${S.unread}개`:''}">${I.bell}${S.unread?`<span class="badge">${S.unread}</span>`:''}</button>`;
+  const st = S.loading ? 'S1' : homeState(), n = S.learned.length, done = n >= S.goal;
+  const head = `<header class="hk-head"><div><p class="hello">${S.offline?'마지막 동기화 오늘 오전 8:12':'안녕하세요, Linh님'}</p>
+      <h1 class="headline">${st==='S0'?'첫 단어장을 골라볼까요?':done?'오늘 카드를 다 채웠어요!':'가볍게 3분, 시작해 볼까요?'}</h1></div>${bell}</header>`;
+  if(S.loading){
+    return `<div class="scroll home" id="scroller">${head}
+      <div class="sk" style="height:250px;border-radius:6px;margin-top:10px"></div>
+      <div class="sk" style="height:128px;border-radius:20px;margin-top:18px"></div>
+      <div class="sk" style="height:126px;border-radius:20px;margin-top:18px"></div>
+    </div>${tabbar()}`;
+  }
+  let card;
+  if(st === 'S0'){
+    card = `<div class="sticky"><span class="tape"></span>
+      <div class="sticky-info"><p class="k">시작해볼까요?</p><p class="v">내 수준에 맞는 단어장을 골라보세요</p><p class="k">수준을 고르면 오늘의 카드가 만들어져요</p></div>
+      <button class="cta" data-action="onboard">단어장 고르기 ${I.arrow}</button></div>`;
+  } else {
+    const p = Math.min(1, n / S.goal), left = Math.max(0, S.goal - n);
+    const secondary = st==='S3' && S.reviewDue===0;
+    card = `<div class="sticky ${S.celebrateNow?'celebrate':''}"><span class="tape"></span>
+      <button class="sticky-top" data-action="today" aria-label="오늘의 카드, ${S.goal}개 중 ${n}개 완료">
+        <span class="ring" style="--p:${p}"><span class="ring-n">${n}/${S.goal}</span><span class="ring-k">카드</span></span>
+        <span class="sticky-info"><span class="k">${done?`${bookName()}`:'오늘의 카드'}</span><span class="v">${done?'오늘 목표 달성!':`${left}장 남았어요`}</span>
+        ${st==='S4'?`<span class="warn">밀린 복습 ${S.reviewDue}개</span>`:`<span class="k">${done?`${n}개 학습 완료`:bookName()}</span>`}</span>
+      </button>
+      <button class="cta ${secondary?'secondary':''}" data-action="cta">${ctaLabel()} ${I.arrow}</button>
+      ${S.celebrateNow?`<div class="acorns">${[12,30,48,66,84].map((l,i)=>`<span style="left:${l}%;animation-delay:${i*0.12}s"></span>`).join('')}</div>`:''}
+    </div>`;
+  }
+  const reviews = WORDS.filter(w=>S.fav[w.id] && !S.reviewedToday[w.id]);
+  const notes = ['pink','lilac','yellow'], tilt = [3,-2,1.5];
+  const review = `<section class="nb-card">
+      <div class="nb-top"><h2>${reviews.length?`다시 볼 단어 ${reviews.length}개`:'다시 볼 단어가 없어요'}</h2>
+      <button class="nb-btn" data-action="review" aria-label="복습 단어 ${S.reviewDue}개 보기">복습</button></div>
+      ${reviews.length?`<div class="notes">${reviews.slice(0,3).map((w,i)=>`<span class="note" style="--c:var(--note-${notes[i]});--r:${tilt[i]}deg">${w.word}</span>`).join('')}${reviews.length>3?`<span class="note more">+${reviews.length-3}</span>`:''}</div>`
+        :'<p class="nb-sub">카드에서 별표한 단어가 여기에 모여요</p>'}
+    </section>`;
+  const days = ['월','화','수','목','금','토','일'];
+  const attend = S.streak > 0 ? [1,1,1,1,0,0,0] : [0,0,0,0,0,0,0];
+  const week = `<button class="nb-card week-card" data-action="calendar" aria-label="연속 학습 ${S.streak}일, 학습 캘린더 열기">
+      <span class="nb-top"><b>이번 주</b><span class="nb-meta">연속 ${S.streak}일</span></span>
+      <span class="stickers">${days.map((d,i)=>`<span class="day"><i class="${attend[i]?'on':''}">${attend[i]?I.sticker:''}</i>${d}</span>`).join('')}</span>
+    </button>`;
+  const books = S.book ? `
+      <button class="book-item" data-action="book" data-book="main"><div><b>${bookName()}</b><span>${Math.max(120, 120 + n)}개 학습 중</span></div><div class="mini-bar"><i style="width:42%"></i></div></button>`
+    : `<div class="empty"><b>단어장을 추가해보세요</b><span class="p" style="font-size:13px;color:var(--text-2)">급수별 필수 단어로 바로 시작할 수 있어요</span><br><button data-action="onboard">TOPIK 급수별 단어장 보기</button></div>`;
+  return `<div class="scroll col home" id="scroller">
+    ${head}
+    ${card}
+    ${st==='S0'?'':review + week}
+    ${S.offline && S.book?'<div class="cta-note">다운로드된 단어장으로 학습해요. 기록은 연결되면 동기화돼요.</div>':''}
+    <div class="sec-head"><h3>내 단어장</h3><button class="link" data-action="tab" data-tab="books">전체 보기</button></div>
+    ${books}
+    <a class="partner" href="${PARTNER_URL}" target="_blank" rel="noopener noreferrer" aria-label="제휴 유학원 Compass Education 자세히 보기 (새 창)">
+      <span class="partner-logo"><img src="${PARTNER_LOGO}" alt="나침반유학원 Compass Education"></span>
+      <span class="partner-txt"><span class="partner-k">제휴 유학원</span><b>Compass Education</b><span class="partner-more">자세히 보기 ↗</span></span>
+    </a>
+  </div>${tabbar()}${sheet()}`;
+}
+
+function sheet(){
+  if(S.sheet !== 'calendar') return '';
+  const days = ['월','화','수','목','금','토','일'];
+  const on = Math.min(7, S.streak);
+  // 예시 출석 현황 (월~일) : 화·금 미출석
+  const attend = S.streak > 0 ? [1,0,1,1,0,1,1] : [0,0,0,0,0,0,0];
+  return `<div class="sheet-back" data-action="closeSheet"></div>
+  <div class="sheet" role="dialog" aria-label="학습 캘린더">
+    <h3>${S.streak}일 연속 학습 중</h3>
+    <p>하루에 한 세션(5개 이상)을 마치면 연속 학습이 이어져요. 하루는 새벽 4시에 바뀌어요.</p>
+    <div class="days">${days.map((d,i)=>{ const ok = !!attend[i]; return `<div class="${ok ? 'on':''}" aria-label="${d}요일 ${ok ? '출석' : '미출석'}">${d}<i>${ok ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</i></div>`; }).join('')}</div>
+    <button class="cta" data-action="closeSheet">닫기</button>
+  </div>`;
+}
+
+function todaySet(){
+  const ids = [...S.learned];
+  const upcoming = WORDS.filter(w => !S.learned.includes(w.id) && !S.past[w.id]).slice(0, Math.max(0, S.goal - S.learned.length));
+  return {done: ids.map(id => WORDS.find(w=>w.id===id)), next: upcoming};
+}
+function viewToday(){
+  const {done, next} = todaySet();
+  const reviews = WORDS.filter(w=>S.fav[w.id] && !S.reviewedToday[w.id]);
+  const hasWork = reviews.length > 0 || S.learned.length < S.goal;
+  if(S.listMode === 'review'){
+    return `${subHead('복습 단어')}<div class="scroll">
+      ${reviews.length?`<p style="margin:0 0 6px;color:var(--text-2);font-size:14px">복습 단어 ${reviews.length}개</p>
+      ${hideSeg()}
+      ${reviews.map(w=>splitRow(w)).join('')}`
+      :'<div class="ph"><b>오늘 복습을 모두 마쳤어요</b>아래 버튼으로 오늘의 단어를 이어서 학습할 수 있어요</div>'}
+    </div>${hasWork?`<div class="list-foot"><button class="cta" data-action="startFromList">${ctaLabel()}</button></div>`:''}`;
+  }
+  return `${subHead('오늘의 단어')}<div class="scroll">
+    <p style="margin:0 0 6px;color:var(--text-2);font-size:14px">${bookName()} · 하루 목표 ${S.goal}개</p>
+    ${done.map(w=>row(w,'<span class="chip ok">학습 완료</span>',true)).join('')}
+    ${next.map(w=>row(w,'<span class="chip">학습 예정</span>',true)).join('')}
+    ${!done.length && !next.length?'<div class="ph"><b>오늘 단어를 모두 학습했어요</b>추가 학습하기로 더 이어갈 수 있어요</div>':''}
+  </div>${hasWork?`<div class="list-foot"><button class="cta" data-action="startFromList">${ctaLabel()}</button></div>`:''}`;
+}
+function row(w, right, open, kind){
+  const inner = `<div class="w">${w.word} <span class="p">[${w.pron}]</span></div><div class="p">${w.pos} · ${w.mean}</div>`;
+  return `<div class="list-row">${open?`<button class="row-main" data-action="openWord" data-id="${w.id}"${kind?` data-kind="${kind}"`:''} aria-label="${w.word} 플래시카드 열기">${inner}</button>`:`<div>${inner}</div>`}<span class="row-end">${star(w)}${right}</span></div>`;
+}
+function star(w, tag){
+  const on = !!S.fav[w.id], el = tag || 'button';
+  return `<${el} class="star" data-action="fav" data-id="${w.id}" ${el==='span'?'role="button" tabindex="0"':''} aria-pressed="${on}" aria-label="${w.word} 복습 단어${on?' 해제':' 추가'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></${el}>`;
+}
+function hideSeg(){
+  const m = S.hideMode || 'word';
+  return `<div class="hide-seg" role="group" aria-label="암기 확인용 숨기기">
+    <button data-action="hideMode" data-v="word" aria-pressed="${m==='word'}">${m==='word'?I.eyeOff:I.eye}단어 숨기기</button>
+    <button data-action="hideMode" data-v="mean" aria-pressed="${m==='mean'}">${m==='mean'?I.eyeOff:I.eye}뜻 숨기기</button>
+  </div>`;
+}
+function splitRow(w, canOpen = true){
+  // 복습 단어 리스트 : 별·복습 배지 숨김, 단어 : 뜻 = 5 : 5
+  const m = S.hideMode || 'word', open = (S.revealed || {})[w.id];
+  const hw = m==='word' && !open, hm = m==='mean' && !open;
+  const pill = `<button class="reveal" data-action="reveal" data-id="${w.id}" aria-label="${w.word} ${hw?'단어':'뜻'} 보기">${I.eye}숨기기 해지</button>`;
+  const tag = canOpen ? 'button' : 'div';
+  const open_ = label => canOpen ? `<button class="row-main" data-action="openWord" data-id="${w.id}" data-kind="review" aria-label="${label} 플래시카드 열기">` : '<div class="row-main">';
+  return `<div class="list-row hide-row split">
+    <div class="half">${hw ? pill : `${open_(w.word)}<span class="w">${w.word} <span class="p">[${w.pron}]</span></span></${tag}>`}</div>
+    <div class="half">${hm ? pill : `${open_(hw ? '단어 카드' : w.word)}<span class="p mean">${w.pos} · ${w.mean}</span></${tag}>`}</div>
+  </div>`;
+}
+function reviewRow(w, chipHtml, canOpen = true){
+  const m = S.hideMode || 'word', open = (S.revealed || {})[w.id];
+  const hw = m==='word' && !open, hm = m==='mean' && !open;
+  const pill = `<button class="reveal" data-action="reveal" data-id="${w.id}" aria-label="${w.word} ${hw?'단어':'뜻'} 보기">${I.eye}숨기기 해지</button>`;
+  return `<div class="list-row hide-row">
+    ${hw ? pill : ''}
+    ${canOpen ? `<button class="row-main" data-action="openWord" data-id="${w.id}" data-kind="review" aria-label="${hw ? '단어 카드' : w.word} 플래시카드 열기">` : '<div class="row-main">'}
+      ${hw ? '' : `<span class="w">${w.word} <span class="p">[${w.pron}]</span></span>`}
+      ${hm ? '' : `<span class="p mean">${w.pos} · ${w.mean}</span>`}
+    ${canOpen ? '</button>' : '</div>'}
+    ${hm ? pill : ''}
+    <span class="row-end">${star(w)}${chipHtml || '<span class="chip review">복습</span>'}</span>
+  </div>`;
+}
+function learnedAll(){
+  return WORDS.filter(w => S.past[w.id] || S.learned.includes(w.id));
+}
+function calendar(){
+  const Y = 2026, TODAY_M = 9, TODAY_D = 19, MIN_M = 8;
+  const m = S.calM ?? TODAY_M;
+  const studied = {8:[3,4,7,10,11,14,15,16,21,22,23,24,28,29,30], 9:[1,2,5,6,8,9,13,14,15,16,17,18]};
+  const days = (studied[m] || []).slice();
+  if(m === TODAY_M && (S.learned.length > 0 || S.studiedToday)) days.push(TODAY_D);
+  const first = new Date(Y, m, 1).getDay(), last = new Date(Y, m + 1, 0).getDate();
+  const cells = [];
+  for(let i = 0; i < first; i++) cells.push('<span></span>');
+  for(let d = 1; d <= last; d++){
+    const today = m === TODAY_M && d === TODAY_D, on = days.includes(d);
+    const label = `${m + 1}월 ${d}일${today ? ', 오늘' : ''}${on ? ', 학습함' : ''}`;
+    cells.push(`<span class="d${today ? ' is-today' : on ? ' on' : ''}" aria-label="${label}">${d}</span>`);
+  }
+  return `<div class="cal-head">
+      <button class="cal-nav" data-action="calPrev" aria-label="이전 달" ${m <= MIN_M ? 'disabled' : ''}>‹</button>
+      <b>${Y}년 ${m + 1}월</b>
+      <button class="cal-nav" data-action="calNext" aria-label="다음 달" ${m >= TODAY_M ? 'disabled' : ''}>›</button>
+    </div>
+    <div class="cal" role="grid" aria-label="${Y}년 ${m + 1}월 학습 현황">
+      ${['일','월','화','수','목','금','토'].map(d=>`<span class="dow">${d}</span>`).join('')}
+      ${cells.join('')}
+    </div>
+    <div class="cal-key"><span><i class="k-on"></i>학습한 날 ${days.length}일</span><span><i class="k-today"></i>오늘</span></div>`;
+}
+function viewBook(){
+  if(S.bookDetail === 'learned' || S.bookDetail === 'fav'){
+    const isFav = S.bookDetail === 'fav';
+    const list = isFav ? WORDS.filter(w=>S.fav[w.id]) : learnedAll();
+    const empty = isFav
+      ? '<div class="ph"><b>복습 중인 단어가 없어요</b>단어의 별을 눌러 복습 단어로 추가해 보세요</div>'
+      : '<div class="ph"><b>아직 학습한 단어가 없어요</b>첫 단어를 학습하면 여기에 모여요</div>';
+    return `${subHead(isFav ? '복습 중인 단어' : '학습한 단어')}<div class="scroll">
+      ${list.length ? `<p style="margin:0 0 6px;color:var(--text-2);font-size:14px">${isFav ? '복습 중인 단어' : '그동안 학습한 단어'} ${list.length}개</p>` : empty}
+      ${isFav && list.length ? hideSeg() : ''}
+      ${list.map(w=>{
+        let chip;
+        if(isFav) chip = S.reviewedToday[w.id] ? '<span class="chip ok">오늘 복습 완료</span>' : '<span class="chip review">복습 예정</span>';
+        else if(S.learned.includes(w.id)) chip = '<span class="chip now">오늘 학습</span>';
+        else chip = S.status[w.id]==='done' ? '<span class="chip ok">암기 완료</span>' : '<span class="chip">학습함</span>';
+        return isFav ? splitRow(w, false) : row(w, chip);
+      }).join('')}
+    </div>`;
+  }
+  const title = S.bookDetail === 'travel' ? '상황별 단어장 · 여행' : bookName();
+  const list = S.bookDetail === 'travel' ? WORDS.slice(8, 17) : WORDS;
+  return `${subHead(title)}<div class="scroll">
+    <p style="margin:0 0 6px;color:var(--text-2);font-size:14px">예시 단어 ${list.length}개 · 등급 분류는 검증 전 예시예요</p>
+    ${list.map(w=>{
+      const s = S.status[w.id];
+      const chip = s==='done'?'<span class="chip ok">암기 완료</span>':s==='learning'?'<span class="chip now">학습 중</span>':'<span class="chip">신규</span>';
+      return row(w, chip);
+    }).join('')}
+  </div>`;
+}
+function viewNoti(){
+  return `${subHead('알림')}<div class="scroll">
+    ${NOTIS.map((n,i)=>`<button class="noti ${S.notiUnread[i] ? 'unread':''}" data-action="readNoti" data-i="${i}"><b>${n.t}</b><p>${n.d}</p></button>`).join('')}
+    <p style="font-size:12px;color:var(--text-2);margin-top:16px">알림은 하루 최대 2회, 밤 11시부터 아침 8시까지는 보내지 않아요.</p>
+  </div>`;
+}
+
+function viewSession(){
+  const s = S.session, c = s.queue[s.idx], w = WORDS.find(x=>x.id===c.id);
+  const tones = ['sky','yellow','pink','lilac','mint'];
+  const tone = i => `var(--note-${tones[(i % tones.length + tones.length) % tones.length]})`;
+  const kind = c.type==='review'?'복습':c.type==='peek'?'다시 보기':'새 단어';
+  const slots = s.queue.map((_,i)=>`<i class="${i<=s.idx?'on':''}"></i>`).join('');
+  return `<div class="ses-head">
+      <div class="ses-row"><button class="circle-btn" data-action="exitSession" aria-label="학습 그만하기">${I.back}</button>
+      <h2>${c.type==='review'?'복습 카드':'오늘의 카드'}</h2><span class="ses-n">${s.idx+1}/${s.queue.length}</span></div>
+      <div class="slots" role="progressbar" aria-label="학습 진행률" aria-valuemin="0" aria-valuemax="${s.queue.length}" aria-valuenow="${s.idx+1}">${slots}</div>
+    </div>
+  <div class="flash">
+    <div class="stack">
+      <span class="peek p1" style="--c:${tone(s.idx+2)}"></span><span class="peek p2" style="--c:${tone(s.idx+1)}"></span>
+      <button class="card" style="--c:${tone(s.idx)}" data-action="flip" aria-label="${S.flipped?'단어 카드':'눌러서 뜻 보기'}">
+        <span class="topic"><i></i>${kind}</span>
+        ${star(w,'span')}
+        <span class="word">${w.word}</span>
+        <span class="pron">${w.pron}</span>
+        <span class="speak" data-action="speak" data-text="${w.word}" role="button" aria-label="발음 듣기">${I.speak}</span>
+        ${S.flipped?`<span class="mean">${w.mean}</span><span class="ex">${w.ex}<span>${w.exT}</span></span>`:''}
+      </button>
+    </div>
+    ${S.flipped
+      ? `<p class="hand">← 기억해요 · 복습 추가 →</p><div class="answers"><button class="ans" data-action="answer" data-ok="0">다시 학습</button><button class="ans ok" data-action="answer" data-ok="1">기억해요</button></div>`
+      : `<p class="hand">카드를 눌러 뜻을 확인해요</p><button class="cta" data-action="flip">뜻 보기</button>`}
+  </div>`;
+}
+
+function viewResult(){
+  const r = S.lastResult;
+  return `<div class="center result">
+    <h2>${r.goalHit?'오늘 목표를 달성했어요':'학습을 마쳤어요'}</h2>
+    <p>${r.streakUp?`연속 학습 ${S.streak}일째예요.`:'홈에서 남은 학습을 확인할 수 있어요.'}</p>
+    <div class="r-grid">
+      <div><b>${r.answered}개</b><span>이번 세션 학습</span></div>
+      <div><b>${r.answered?Math.round(r.correct/r.answered*100):0}%</b><span>기억해요 비율</span></div>
+      <div><b>${S.learned.length} / ${S.goal}</b><span>오늘의 학습</span></div>
+      <div><b>${S.reviewDue}개</b><span>남은 복습</span></div>
+    </div>
+    <button class="cta" data-action="home">홈으로</button>
+  </div>`;
+}
+function viewOnboard(){
+  const o = S.ob;
+  if(o.step === 1){
+    return `${subHead('단어장 고르기')}<div class="scroll ob">
+      <div class="step">1 / 2</div><h2>한국어 수준을 골라주세요</h2><p>수준에 맞는 TOPIK 급수 단어장을 만들어 드려요.</p>
+      ${LEVELS.map(l=>`<button class="opt" data-action="pickLv" data-lv="${l.lv}" aria-pressed="${o.lv===l.lv}"><div><b>${l.t}</b><br><span>${l.d}</span></div></button>`).join('')}
+      <div style="height:8px"></div><button class="cta" data-action="obNext">다음</button>
+    </div>`;
+  }
+  return `${subHead('단어장 고르기')}<div class="scroll ob">
+    <div class="step">2 / 2</div><h2>하루에 몇 개씩 외울까요?</h2><p>나중에 마이 탭에서 바꿀 수 있어요. 처음이라면 5개를 추천해요.</p>
+    <div class="seg">${[5,10,20,30].map(g=>`<button data-action="pickGoal" data-g="${g}" aria-pressed="${o.goal===g}">${g}개</button>`).join('')}</div>
+    <div style="height:24px"></div><button class="cta" data-action="obDone">TOPIK ${o.lv}급 단어장으로 시작하기</button>
+  </div>`;
+}
+function viewTab(){
+  if(S.tab==='books'){
+    return `<div class="scroll col"><h2 style="font-size:22px;margin:6px 0 14px">단어장</h2>
+      ${S.book?`<button class="book-item" data-action="book" data-book="learned"><div><b>학습한 단어</b><span>${learnedAll().length}개 · 그동안 학습한 단어 전체</span></div><span class="chev" aria-hidden="true">›</span></button>
+      <button class="book-item" data-action="book" data-book="fav"><div><b>복습 중인 단어</b><span>${WORDS.filter(w=>S.fav[w.id]).length}개 · 별표한 복습 단어</span></div><span class="chev" aria-hidden="true">›</span></button>`:''}
+    </div>${tabbar()}`;
+  }
+  if(S.tab==='test'){
+    return `<div class="scroll"><h2 style="font-size:22px;margin:6px 0 14px">테스트</h2>
+      <div class="ph"><b>단어 테스트는 후속 기획서에서 설계해요</b>객관식 뜻 맞히기와 듣기·받아쓰기가 이곳에 들어가요</div>
+      <button class="cta secondary" data-action="tab" data-tab="home">홈으로</button></div>${tabbar()}`;
+  }
+  if(S.tab==='stats'){
+    const week = [6,5,0,8,5,7, S.learned.length];
+    const max = Math.max(...week, 1);
+    const st = S.statsTab || 'week';
+    return `<div class="scroll"><h2 style="font-size:22px;margin:6px 0 14px">나의 학습 기록</h2>
+      <div class="stats"><div class="stat"><b>${(1240 + S.learned.length).toLocaleString()}</b><span>누적 학습 단어</span></div><div class="stat"><b>84%</b><span>정답률</span></div></div>
+      <div class="seg-tabs" role="tablist" aria-label="학습 기록 보기">
+        <button role="tab" data-action="statsTab" data-v="week" aria-selected="${st==='week'}">최근 7일 학습량</button>
+        <button role="tab" data-action="statsTab" data-v="cal" aria-selected="${st==='cal'}">학습 캘린더</button>
+      </div>
+      <div role="tabpanel">
+      ${st==='week'
+        ? `<div class="week">${week.map((v,i)=>`<div class="${v?'':'zero'}">${v}<i style="height:${v/max*80}%"></i>${['월','화','수','목','금','토','일'][i]}</div>`).join('')}</div>`
+        : calendar()}
+      </div>
+      <p style="font-size:12px;color:var(--text-2);margin-top:12px">통계 화면 상세는 후속 기획서에서 설계해요. 숫자는 예시예요.</p></div>${tabbar()}`;
+  }
+  return `<div class="scroll"><h2 style="font-size:22px;margin:6px 0 6px">마이</h2>
+    <div class="setting my-sec"><div><b>학습 목표</b><br><span>온보딩에서 정한 나의 학습 계획</span></div></div>
+    <div class="field"><label for="myLv">목표 TOPIK 급수</label>
+      <select id="myLv" data-change="lv">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${S.book===n?'selected':''}>${n}급</option>`).join('')}</select></div>
+    <div class="field"><label for="myPeriod">목표 학습 기간</label>
+      <select id="myPeriod" data-change="period">${['1개월','2개월','3개월','6개월','12개월'].map(v=>`<option ${S.period===v?'selected':''}>${v}</option>`).join('')}</select></div>
+    <div class="field"><span class="flabel" id="myDaysL">주간 학습 일수</span>
+      <div class="daypick" role="group" aria-labelledby="myDaysL">${[5,6,7].map(n=>`<button data-action="setDays" data-n="${n}" aria-pressed="${S.days===n}">주 ${n}일</button>`).join('')}</div></div>
+    ${''/* [숨김] 나의 학습 계획 안내 : 다시 쓰려면 주석을 푸세요
+    <div class="plan"><b>나의 학습 계획</b>TOPIK ${S.book||'-'}급 · ${S.period} · 주 ${S.days}일 학습</div>
+    */}
+    <div class="setting my-sec"><div><b>학습 알림</b><br><span>오늘 학습하지 않았을 때 알려드려요</span></div>
+      <div class="noti-right"><span class="noti-time">${S.noti.on ? `${S.noti.ampm} ${S.noti.hour}:${S.noti.minute}` : '꺼짐'}</span>
+      <button class="noti-edit" data-action="editNoti" aria-expanded="${S.notiEdit}">알림 수정</button></div></div>
+    ${S.notiEdit ? `<div class="noti-panel">
+      <div class="noti-row"><span>알림 받기</span><button class="mini-switch" data-action="notiToggle" aria-pressed="${S.noti.on}" aria-label="학습 알림 받기"></button></div>
+      <div class="noti-selects ${S.noti.on ? '' : 'off'}">
+        <select id="nAmpm" aria-label="오전 오후" ${S.noti.on?'':'disabled'}>${['오전','오후'].map(v=>`<option ${S.noti.ampm===v?'selected':''}>${v}</option>`).join('')}</select>
+        <select id="nHour" aria-label="시" ${S.noti.on?'':'disabled'}>${Array.from({length:12},(_,i)=>String(i+1)).map(v=>`<option value="${v}" ${S.noti.hour===v?'selected':''}>${v}시</option>`).join('')}</select>
+        <select id="nMin" aria-label="분" ${S.noti.on?'':'disabled'}>${Array.from({length:12},(_,i)=>String(i*5).padStart(2,'0')).map(v=>`<option value="${v}" ${S.noti.minute===v?'selected':''}>${v}분</option>`).join('')}</select>
+      </div>
+      <div class="noti-actions"><button class="ghost" data-action="cancelNoti">취소</button><button class="noti-save" data-action="saveNoti">저장</button></div>
+    </div>` : ''}
+    <div class="setting my-sec"><div><b>언어 선택</b><br><span>학습에 사용할 언어 (뜻·예문 번역)</span></div></div>
+    <div class="field"><label for="myLang" class="sr-only">언어 선택</label>
+      <select id="myLang" data-change="lang">${['한국어','Tiếng Việt','English','日本語'].map(l=>`<option ${S.lang===l?'selected':''}>${l}</option>`).join('')}</select></div>
+    ${''/* [숨김] 오프라인 학습 설정 : 우선 숨김. 다시 쓰려면 아래 주석을 푸세요
+    <div class="setting"><div><b>오프라인 학습</b><br><span>다운로드된 단어장</span></div><span>${S.book?bookName():'없음'}</span></div>
+    */}
+  </div>${tabbar()}`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  let html = '';
+  if(S.view==='session') html = viewSession();
+  else if(S.view==='result') html = viewResult();
+  else if(S.view==='today') html = viewToday();
+  else if(S.view==='book') html = viewBook();
+  else if(S.view==='noti') html = viewNoti();
+  else if(S.view==='onboard') html = viewOnboard();
+  else if(S.tab!=='home') html = viewTab();
+  else html = viewHome();
+  if(S.view==='flow'){
+    if(!app.querySelector('iframe.flow-frame')){
+      app.innerHTML = '<iframe class="flow-frame" title="온보딩 및 회원 가입"></iframe>';
+      app.querySelector('iframe.flow-frame').srcdoc = ONBOARD_HTML;
+    }
+  } else {
+    app.innerHTML = html;
+  }
+  document.querySelectorAll('.preset').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.preset===S.preset)));
+  $('tgOffline').setAttribute('aria-pressed', String(S.offline));
+  $('tgP1').setAttribute('aria-pressed', String(S.showP1));
+  goalSel.value = String(S.goal);
+  if(S.celebrateNow){ setTimeout(()=>{ S.celebrateNow=false; }, 1600); }
+}
+
+let toastT;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), 2400);
+}
+function speak(text){
+  try{
+    if(!('speechSynthesis' in window)) throw 0;
+    const u = new SpeechSynthesisUtterance(text); u.lang='ko-KR'; u.rate=.9;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){ toast('이 기기에서는 발음 재생을 지원하지 않아요'); }
+}
+function showLoading(){
+  S.loading = true; S.view='home'; S.tab='home'; render();
+  setTimeout(()=>{ S.loading=false; render(); }, 900);
+}
+
+/* ---------- session logic ---------- */
+function startSession(onlyReview){
+  if(S.session && S.session.idx < S.session.queue.length && !onlyReview){ S.view='session'; S.flipped=false; render(); return; }
+  const reviewCount = S.reviewDue >= 50 ? 50 : S.reviewDue;
+  const reviews = WORDS.filter(w=>S.fav[w.id] && !S.reviewedToday[w.id]).slice(0, reviewCount).map(w=>({id:w.id, type:'review'}));
+  let news = [];
+  if(!onlyReview){
+    const want = S.learned.length >= S.goal ? 5 : S.goal - S.learned.length;
+    news = WORDS.filter(w=>!S.learned.includes(w.id) && !S.past[w.id]).slice(0, want).map(w=>({id:w.id, type:'new'}));
+  }
+  const queue = reviews.concat(news);
+  if(!queue.length){ toast(onlyReview ? '복습할 단어가 없어요. 단어의 별을 눌러 복습 단어로 추가해 보세요' : '학습할 새 단어가 없어요'); return; }
+  S.session = {queue, idx:0, answered:0, correct:0, requeued:{}, startLearned:S.learned.length};
+  S.view='session'; S.flipped=false; render();
+}
+function answer(ok){
+  const s = S.session, c = s.queue[s.idx];
+  // "다시 학습" : 다음 카드로 넘어가지 않고 같은 단어 카드 앞면으로 돌아감
+  if(!ok){ S.flipped = false; render(); return; }
+  const key = c.type + c.id + '_' + s.idx;
+  if(c.type==='peek'){
+    S.status[c.id] = ok ? 'done' : 'learning';
+    if(ok) s.correct++;
+  } else if(c.type==='review'){
+    if(ok){ S.reviewedToday[c.id] = true; s.correct++; }
+    else if(!c.again){ s.queue.push({...c, again:true}); }
+    else { S.reviewedToday[c.id] = true; }
+  } else {
+    if(!S.learned.includes(c.id)) S.learned.push(c.id);
+    S.status[c.id] = ok ? 'done' : 'learning';
+    if(ok) s.correct++;
+    else if(!c.again) s.queue.push({...c, again:true});
+  }
+  s.answered++; s.idx++; S.flipped=false;
+  if(s.idx >= s.queue.length) finishSession();
+  else render();
+}
+function finishSession(){
+  const s = S.session;
+  if(s.returnTo==='today'){
+    S.session = s.prev || null; S.view='today'; S.flipped=false; render();
+    toast('리스트 단어 학습을 마쳤어요'); return;
+  }
+  let streakUp = false;
+  if(s.answered >= 5 && !S.studiedToday){ S.studiedToday = true; S.streak++; streakUp = true; }
+  const goalHit = S.learned.length >= S.goal && s.startLearned < S.goal;
+  S.lastResult = {answered:s.answered, correct:s.correct, streakUp, goalHit};
+  S.session = null; S.view='result'; render();
+}
+
+/* ---------- events ---------- */
+/* 왼쪽 스와이프 : 앞면이면 "뜻 보기", 뒷면이면 "기억해요"와 동일 */
+let swipe = null, swallowClick = false;
+function swipeLeft(){
+  if(S.view !== 'session' || !S.session) return;
+  if(!S.flipped){ S.flipped = true; render(); }
+  else answer(true);
+}
+function addReview(){
+  if(S.view !== 'session' || !S.session) return;
+  const id = S.session.queue[S.session.idx].id;
+  if(S.fav[id]){ toast('이미 복습 단어에 있는 단어예요.'); return; }
+  S.fav[id] = true; delete S.reviewedToday[id];
+  render();
+  toast('복습 단어에 추가되었습니다.');
+}
+app.addEventListener('pointerdown', e=>{
+  if(S.view !== 'session') return;
+  const card = e.target.closest('.card'); if(!card || e.target.closest('.star,.speak')) return;
+  swipe = {x:e.clientX, y:e.clientY, id:e.pointerId, card, dx:0, dy:0, axis:null};
+});
+app.addEventListener('pointermove', e=>{
+  if(!swipe || e.pointerId !== swipe.id) return;
+  const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+  if(!swipe.axis){
+    if(Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    swipe.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+  }
+  swipe.card.style.transition = 'none';
+  if(swipe.axis === 'x'){
+    swipe.dx = dx;  // 왼쪽 = 뜻 보기·기억해요, 오른쪽 = 복습 단어 추가
+    swipe.card.style.transform = dx < 0 ? `translateX(${dx}px) rotate(${dx/45}deg)` : `translateX(${Math.min(dx, 90)}px)`;
+  }
+  // 위·아래 스와이프는 동작 없음
+});
+const endSwipe = ()=>{
+  if(!swipe) return;
+  const {card, dx, axis} = swipe; swipe = null;
+  if(axis === 'x' && dx < -60){
+    swallowClick = true;
+    card.style.transition = 'transform .18s ease, opacity .18s ease';
+    card.style.transform = 'translateX(-115%) rotate(-7deg)'; card.style.opacity = '0';
+    setTimeout(()=>{ swallowClick = false; swipeLeft(); }, 180);
+  } else if(axis === 'x' && dx > 60){
+    swallowClick = true; setTimeout(()=>{ swallowClick = false; }, 60);
+    card.style.transition = 'transform .2s ease'; card.style.transform = '';
+    setTimeout(addReview, 200);  // 왼쪽에서 오른쪽으로 밀면 복습 단어 추가
+  } else {
+    if(axis){ swallowClick = true; setTimeout(()=>{ swallowClick = false; }, 60); }
+    card.style.transition = 'transform .18s ease'; card.style.transform = '';
+  }
+};
+app.addEventListener('pointerup', endSwipe);
+app.addEventListener('pointercancel', endSwipe);
+
+app.addEventListener('click', e=>{
+  if(swallowClick){ e.preventDefault(); return; }
+  const el = e.target.closest('[data-action]'); if(!el) return;
+  const a = el.dataset.action;
+  if(a==='speak'){ e.stopPropagation(); speak(el.dataset.text); return; }
+  if(a==='fav'){
+    e.stopPropagation();
+    const id = Number(el.dataset.id);
+    if(S.fav[id]){ delete S.fav[id]; toast('복습 단어에서 뺐어요'); }
+    else { S.fav[id] = true; delete S.reviewedToday[id]; toast('복습 단어에 추가했어요'); }
+    render(); return;
+  }
+  switch(a){
+    case 'tab':
+      if(el.dataset.tab==='home' && S.tab==='home' && S.view==='home'){ const sc=$('scroller'); if(sc) sc.scrollTo({top:0,behavior:'smooth'}); return; }
+      S.tab = el.dataset.tab; S.view = 'home'; break;
+    case 'cta':
+      if(!S.book){ S.view='flow'; break; }
+      if(S.reviewDue > 0 || (S.learned.length > 0 && S.learned.length < S.goal)){ S.view='today'; S.listMode = S.reviewDue > 0 ? 'review' : 'today'; S.hideMode='word'; S.revealed={}; break; }
+      startSession(false); return;
+    case 'startFromList': startSession(false); return;
+    case 'partner':
+      if(PARTNER_URL){ window.open(PARTNER_URL, '_blank', 'noopener'); return; }
+      toast('제휴 유학원 페이지로 이동해요 (링크 연결 예정)'); return;
+    case 'review':
+      if(!S.book){ toast('먼저 단어장을 골라주세요'); return; }
+      S.view='today'; S.listMode='review'; S.hideMode='word'; S.revealed={}; break;
+    case 'today': S.view='today'; S.listMode='today'; break;
+    case 'onboard': S.view='flow'; break;
+    case 'calendar':
+      if(!S.showP1){ toast('학습 캘린더는 P1 기능이에요. 왼쪽에서 P1 기능 보기를 켜보세요'); return; }
+      S.sheet='calendar'; break;
+    case 'closeSheet': S.sheet=null; break;
+    case 'noti':
+      S.view='noti'; break;
+    case 'readNoti': {
+      const i = Number(el.dataset.i);
+      if(S.notiUnread[i]){ delete S.notiUnread[i]; S.unread = Object.keys(S.notiUnread).length; }
+      if(i===1 && S.reviewDue>0 && S.book){ startSession(true); return; }
+      S.view='home'; S.tab='home'; break; }
+    case 'book':
+      if(S.offline && el.dataset.book==='travel'){ toast('오프라인에서는 다운로드된 단어장만 볼 수 있어요'); return; }
+      S.bookDetail = el.dataset.book; S.view='book';
+      if(el.dataset.book==='fav'){ S.hideMode='word'; S.revealed={}; }
+      break;
+    case 'back':
+      if(S.view==='onboard' && S.ob.step===2){ S.ob.step=1; break; }
+      S.view = 'home'; break;
+    case 'speakWod': speak(WOD.word); return;
+    case 'flip': S.flipped = !S.flipped; break;
+    case 'answer': answer(el.dataset.ok==='1'); return;
+    case 'exitSession':
+      if(S.session && S.session.returnTo==='today'){ S.session = S.session.prev || null; S.view='today'; break; }
+      S.view='home'; S.tab='home'; toast('학습을 멈췄어요. 이어서 학습하기로 다시 시작할 수 있어요'); break;
+    case 'openWord': {
+      const id = Number(el.dataset.id);
+      const prev = S.session && S.session.idx < S.session.queue.length && S.session.returnTo !== 'today' ? S.session : null;
+      // 리스트의 단어 전체로 카드를 만들고, 누른 단어부터 시작 → 응답하면 다음 카드
+      let queue;
+      if(el.dataset.kind==='review'){
+        queue = WORDS.filter(w=>S.fav[w.id] && !S.reviewedToday[w.id]).map(w=>({id:w.id, type:'review'}));
+      } else {
+        const {done, next} = todaySet();
+        queue = done.concat(next).map(w=>({id:w.id, type: S.learned.includes(w.id) ? 'peek' : 'new'}));
+      }
+      let idx = queue.findIndex(c=>c.id===id);
+      if(idx < 0){ queue = [{id, type: el.dataset.kind==='review' ? 'review' : (S.learned.includes(id) ? 'peek' : 'new')}]; idx = 0; }
+      S.session = {queue, idx, answered:0, correct:0, startLearned:S.learned.length, returnTo:'today', prev};
+      S.view='session'; S.flipped=false; break;
+    }
+    case 'home':
+      S.view='home'; S.tab='home';
+      if(S.learned.length >= S.goal && !S.celebrated){ S.celebrated = true; S.celebrateNow = true; }
+      break;
+    case 'pickLv': S.ob.lv = Number(el.dataset.lv); break;
+    case 'obNext': S.ob.step = 2; break;
+    case 'pickGoal': S.ob.goal = Number(el.dataset.g); break;
+    case 'obDone':
+      S.book = S.ob.lv; S.goal = S.ob.goal; S.view='home'; S.tab='home'; S.preset='';
+      toast(`TOPIK ${S.book}급 필수 단어로 오늘의 단어 ${S.goal}개를 만들었어요`); break;
+    case 'hideMode': { const v = el.dataset.v; S.hideMode = (S.hideMode || 'word') === v ? 'none' : v; S.revealed = {}; break; }
+    case 'reveal': S.revealed = S.revealed || {}; S.revealed[el.dataset.id] = true; break;
+    case 'statsTab': S.statsTab = el.dataset.v; break;
+    case 'calPrev': S.calM = Math.max(8, (S.calM ?? 9) - 1); break;
+    case 'calNext': S.calM = Math.min(9, (S.calM ?? 9) + 1); break;
+    case 'editNoti': S.notiEdit = !S.notiEdit; break;
+    case 'cancelNoti': S.notiEdit = false; break;
+    case 'notiToggle': S.noti = {...S.noti, on: !S.noti.on}; break;
+    case 'saveNoti': {
+      const g = id => document.getElementById(id);
+      if(S.noti.on) S.noti = {on:true, ampm:g('nAmpm').value, hour:g('nHour').value, minute:g('nMin').value};
+      S.notiEdit = false;
+      toast(S.noti.on ? `매일 ${S.noti.ampm} ${S.noti.hour}시 ${S.noti.minute}분에 알려드릴게요` : '학습 알림을 껐어요');
+      break;
+    }
+    case 'setDays': S.days = Number(el.dataset.n); toast(`주간 학습 일수를 ${S.days}일로 바꿨어요`); break;
+    case 'setLang': S.lang = el.dataset.l; toast(`학습 언어를 ${S.lang}(으)로 바꿨어요`); break;
+    case 'setGoal': S.goal = Number(el.dataset.g); toast(`하루 목표를 ${S.goal}개로 바꿨어요`); break;
+  }
+  render();
+});
+
+const PRESETS = {
+  S0: ()=>({book:null, learned:[], fav:{}, past:{}, streak:0, view:'flow'}),
+  S1: ()=>({learned:[], streak:5}),
+  S2: ()=>({learned:WORDS.slice(0, Math.max(1, Math.round(S.goal*0.6))).map(w=>w.id), streak:5, studiedToday:true}),
+  S3: ()=>({learned:WORDS.slice(0, Math.min(S.goal, WORDS.length)).map(w=>w.id), streak:5, studiedToday:true, celebrated:true, celebrateNow:true})
+};
+document.getElementById('presets').addEventListener('click', e=>{
+  const b = e.target.closest('[data-preset]'); if(!b) return;
+  const goal = S.goal, offline = S.offline, p1 = S.showP1;
+  S = fresh(); S.goal = goal; S.offline = offline; S.showP1 = p1;
+  Object.assign(S, PRESETS[b.dataset.preset]());
+  S.learned.forEach(id=>S.status[id]='learning');
+  S.preset = b.dataset.preset;
+  if(S.preset==='S0') app.innerHTML = '';  // 온보딩을 처음부터 다시 시작
+  document.body.classList.remove('panel-open');
+  render();
+});
+const closePanel = () => document.body.classList.remove('panel-open');
+$('panelFab').addEventListener('click', () => document.body.classList.add('panel-open'));
+$('panelClose').addEventListener('click', closePanel);
+$('panelBack').addEventListener('click', closePanel);
+['btnPush','btnLoad'].forEach(id => $(id).addEventListener('click', closePanel));
+$('tgOffline').addEventListener('click', ()=>{ S.offline = !S.offline; S.view = S.view==='noti'?'home':S.view; render(); toast(S.offline?'오프라인 모드로 바꿨어요':'다시 연결됐어요. 학습 기록을 동기화했어요'); });
+$('tgP1').addEventListener('click', ()=>{ S.showP1 = !S.showP1; render(); });
+goalSel.addEventListener('change', ()=>{ S.goal = Number(goalSel.value); render(); });
+$('btnLoad').addEventListener('click', showLoading);
+let pushT;
+$('btnPush').addEventListener('click', ()=>{
+  if(S.offline){ toast('오프라인에서는 푸시 알림을 받을 수 없어요'); return; }
+  $('pushText').textContent = S.reviewDue >= 10 ? `잊기 전에 복습할 단어 ${S.reviewDue}개` : `오늘의 단어 ${S.goal}개가 기다려요`;
+  const p = $('push'); p.classList.add('show'); p.tabIndex = 0;
+  clearTimeout(pushT); pushT = setTimeout(()=>{ p.classList.remove('show'); p.tabIndex=-1; }, 4200);
+});
+$('push').addEventListener('click', ()=>{
+  const p = $('push'); p.classList.remove('show'); p.tabIndex=-1;
+  if(S.reviewDue >= 10 && S.book){ startSession(true); }
+  else { S.view='home'; S.tab='home'; render(); }
+});
+
+window.addEventListener('message', e => {
+  const fr = app.querySelector('iframe.flow-frame');
+  if(!fr || e.source !== fr.contentWindow) return;
+  if(!e.data || e.data.type !== 'dotori-onboarding-done') return;
+  const lv = parseInt(e.data.level, 10) || 1;
+  S.book = Math.min(6, Math.max(1, lv)); S.learned = []; S.view = 'home'; S.tab = 'home'; S.preset = '';
+  if(e.data.period) S.period = e.data.period;
+  if(e.data.days) S.days = Math.min(7, Math.max(5, Number(e.data.days)));  // 마이 페이지는 주 5~7일만 선택 가능
+  if(e.data.ampm) S.noti = {on: e.data.notify !== false, ampm:e.data.ampm, hour:String(e.data.hour), minute:String(e.data.minute)};
+  if(e.data.lang) S.lang = e.data.lang;
+  render();
+  toast(`${e.data.nick ? e.data.nick + '님, ' : ''}TOPIK ${S.book}급 단어장으로 시작해요`);
+});
+
+app.addEventListener('change', e=>{
+  const k = e.target.dataset && e.target.dataset.change; if(!k) return;
+  if(k === 'lv'){ S.book = Number(e.target.value); S.learned = []; render(); toast(`목표를 TOPIK ${S.book}급으로 바꿨어요. 단어장도 함께 바뀌어요`); }
+  if(k === 'lang'){ S.lang = e.target.value; toast(`학습 언어를 ${S.lang}(으)로 바꿨어요`); }
+  if(k === 'period'){ S.period = e.target.value; render(); toast(`목표 학습 기간을 ${S.period}로 바꿨어요`); }
+});
+
+// 포트폴리오에서 진입하면 S2(학습 중) 상태를 기본 화면으로 보여줍니다.
+if (new URLSearchParams(window.location.search).get('state') === 'S2') {
+  Object.assign(S, PRESETS.S2());
+  S.learned.forEach(id => S.status[id] = 'learning');
+  S.preset = 'S2';
+}
+showLoading();
+</script>
+</body>
+</html>
+
+</body></html>

@@ -141,7 +141,7 @@ function renderProjects() {
 function renderVibeCoding() {
   const target = $("#vibe-coding-list");
   target.innerHTML = portfolio.vibeCoding.map((item) => `
-    <a class="vibe-banner reveal" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(item.title)} 새 탭에서 열기">
+    <a class="vibe-banner reveal" href="${escapeHtml(item.url)}" ${item.internal ? "" : 'target="_blank" rel="noopener noreferrer"'} aria-label="${escapeHtml(item.title)} 페이지 열기">
       <span class="vibe-banner-top"><span class="vibe-banner-index">${escapeHtml(item.index)}</span><span class="vibe-banner-label">VIBE CODING</span></span>
       <span class="vibe-banner-title">${escapeHtml(item.title)}</span>
       <span class="vibe-banner-link">사이트 열기 <span aria-hidden="true">↗</span></span>
