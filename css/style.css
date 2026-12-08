@@ -1092,13 +1092,13 @@ summary:focus-visible {
 
 .vibe-banner-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
   margin-top: 56px;
 }
 
 .vibe-banner {
-  min-height: 240px;
+  min-height: 192px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1937,7 +1937,7 @@ summary:focus-visible {
   .career-detail { margin-left: 160px; }
   .method-inner { grid-template-columns: 1fr; gap: 42px; }
   .vibe-banner-grid { gap: 12px; }
-  .vibe-banner { min-height: 210px; padding: 22px; }
+  .vibe-banner { min-height: 168px; padding: 22px; }
   .contact-card { padding: 45px; }
 }
 
@@ -1998,8 +1998,8 @@ summary:focus-visible {
   .project-results { gap: 17px; }
   .project-results strong { font-size: 1.13rem; }
   .vibe-section { padding-block: 70px; }
-  .vibe-banner-grid { display: flex; overflow-x: auto; gap: 12px; margin-top: 40px; padding: 0 2px 12px; scroll-snap-type: x proximity; }
-  .vibe-banner { flex: 0 0 min(78vw, 290px); min-height: 210px; padding: 22px; scroll-snap-align: start; }
+  .vibe-banner-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; gap: 12px; margin-top: 40px; padding: 0 2px 12px; }
+  .vibe-banner { min-height: 168px; padding: 22px; }
   .vibe-banner-title { font-size: 1.55rem; }
   .method-section { padding-block: 71px; }
   .method-flow { gap: 5px; }

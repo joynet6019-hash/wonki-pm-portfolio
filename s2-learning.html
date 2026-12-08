@@ -58,6 +58,8 @@ body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
 button:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:2px;border-radius:10px}
 .stage{display:flex;gap:48px;justify-content:center;align-items:flex-start;padding:32px 24px 48px;min-height:100%}
+/* 포트폴리오 공개용 화면에서는 상태 전환용 왼쪽 패널을 숨깁니다. */
+#panel,#panelFab,#panelBack{display:none!important}
 
 /* ---------- prototype panel ---------- */
 .panel{width:300px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px 20px;position:sticky;top:calc(24px + env(safe-area-inset-top,0px))}

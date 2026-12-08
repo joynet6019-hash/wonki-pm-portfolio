@@ -406,8 +406,8 @@ window.PORTFOLIO = {
 
   vibeCoding: [
     { index: "01", title: "재고관리", url: "https://kd-shop-plamo.joynet6019.chatgpt.site/" },
-    { index: "02", title: "레벨테스트", url: "https://dotore-level-test-prototype.joynet6019.chatgpt.site/" },
-    { index: "03", title: "유튜브 영상", url: "https://www.youtube.com/@BlueDragon-e7c/shorts" },
-    { index: "04", title: "한국어 단어장 APP", url: "s2-learning.html?state=S2", internal: true }
+    { index: "02", title: "한국어 단어장 APP", url: "s2-learning.html?state=S2", internal: true },
+    { index: "03", title: "레벨테스트", url: "https://dotore-level-test-prototype.joynet6019.chatgpt.site/" },
+    { index: "04", title: "유튜브 영상", url: "https://www.youtube.com/@BlueDragon-e7c/shorts" }
   ]
 };
